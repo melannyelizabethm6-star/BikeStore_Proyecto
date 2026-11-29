@@ -1,29 +1,26 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
 
-const requiredEn = ['DB_HOST', 'DB_USER', 'DB_NAME', 'JWT_SECRET'];
-
-for (const name of requiredEn) {
-    if(!process.env[name]) {
-        throw new Error(`Falta la variable de entorno: ${name}`);
-    }
-}
+const num = (v, d) => (v !== undefined && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : d);
 
 module.exports = {
-    port: Number(process.env.PORT || 3000),
-    db: {
-        host: process.env.DB_HOST,
-        port: Number(process.env.DB_PORT || 3306),
-        user: process.env.DB_USER,
-        password: process.env.DB_PASSWORD || '',
-        database: process.env.DB_NAME
-    },
-    jwt: {
-        secret:process.env.JWT_SECRET,
-        expiresIn: process.env.JWT_EXPIRES_IN || '2h'
-    },
-    admin: {
-        name: process.env.ADMIN_NAME,
-        email: process.env.ADMIN_EMAIL,
-        password: process.env.ADMIN_PASSWORD
-    }
+  port: num(process.env.PORT, 3000),
+  db: {
+    host: process.env.DB_HOST || 'localhost',
+    port: num(process.env.DB_PORT, 3306),
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'bikestore'
+  },
+  jwtSecret: process.env.JWT_SECRET || 'cambia_este_secreto_bikestore',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
+  bcryptRounds: num(process.env.BCRYPT_ROUNDS, 10),
+  admin: {
+    nombre: process.env.ADMIN_NOMBRE || 'Administrador Bike Store',
+    email: process.env.ADMIN_EMAIL || 'admin@bikestore.com',
+    password: process.env.ADMIN_PASSWORD || 'Admin123*',
+    respuesta: process.env.ADMIN_RESPUESTA || 'bikestore'
+  },
+  stockBajoUmbral: num(process.env.STOCK_BAJO_UMBRAL, 5),
+  maxImageMb: num(process.env.MAX_IMAGE_MB, 5)
 };

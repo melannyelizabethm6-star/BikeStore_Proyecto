@@ -1,0 +1,108 @@
+const { query } = require('../config/db');
+const AppError = require('../utils/AppError');
+const { MSG_INCOMPLETO, esVacio } = require('../utils/validators');
+const { productoPublico } = require('../utils/format');
+
+const BASE = `SELECT p.*, c.nombre_categoria, c.estado_categoria
+                FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria`;
+
+async function listar({ estado, categoria, buscar }) {
+  const where = []; const params = [];
+  if (estado) {
+    if (!['Activo', 'Inactivo'].includes(estado)) throw new AppError("Estado inválido (use 'Activo' o 'Inactivo')", 400);
+    where.push('p.estado_producto = ?'); params.push(estado);
+  }
+  if (categoria) { where.push('p.id_categoria = ?'); params.push(Number(categoria)); }
+  if (buscar) { where.push('p.nombre_producto LIKE ?'); params.push(`%${String(buscar).trim()}%`); }
+  const rows = await query(`${BASE} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.id_producto`, params);
+  return rows.map(productoPublico);
+}
+
+async function obtener(id) {
+  const [p] = await query(`${BASE} WHERE p.id_producto = ?`, [id]);
+  if (!p) throw new AppError('El producto no existe', 404);
+  return p;
+}
+
+function validarCampos({ nombre_producto, descripcion_producto, precio_producto, cantidad_stock, id_categoria }, parcial = false) {
+  const req = { nombre_producto, descripcion_producto, precio_producto, cantidad_stock, id_categoria };
+  if (!parcial && Object.values(req).some(esVacio)) throw new AppError(MSG_INCOMPLETO, 400);
+  if (nombre_producto !== undefined) {
+    if (esVacio(nombre_producto)) throw new AppError(MSG_INCOMPLETO, 400);
+    if (String(nombre_producto).trim().length > 100) throw new AppError('El nombre admite máximo 100 caracteres', 400);
+  }
+  if (descripcion_producto !== undefined) {
+    if (esVacio(descripcion_producto)) throw new AppError(MSG_INCOMPLETO, 400);
+    if (String(descripcion_producto).trim().length > 500) throw new AppError('La descripción admite máximo 500 caracteres', 400);
+  }
+  if (precio_producto !== undefined && !(Number(precio_producto) > 0)) throw new AppError('El precio debe ser mayor que cero', 400);
+  if (cantidad_stock !== undefined) {
+    const n = Number(cantidad_stock);
+    if (!Number.isInteger(n) || n < 0) throw new AppError('La cantidad no puede ser negativa y debe ser un número entero', 400);
+  }
+}
+
+async function validarCategoriaActiva(id_categoria) {
+  const [c] = await query('SELECT estado_categoria FROM categoria WHERE id_categoria = ?', [id_categoria]);
+  if (!c) throw new AppError('La categoría seleccionada no existe', 400);
+  if (c.estado_categoria !== 'Activo') throw new AppError('La categoría seleccionada está inactiva', 400);
+}
+
+async function crear(body, archivo) {
+  validarCampos(body);
+  if (!archivo) throw new AppError('Debe adjuntar la imagen del producto (campo imagen_producto, JPG o PNG)', 400);
+  await validarCategoriaActiva(body.id_categoria);
+  const nombre = String(body.nombre_producto).trim();
+  const [dup] = await query('SELECT id_producto FROM producto WHERE nombre_producto = ?', [nombre]);
+  if (dup) throw new AppError('Ya existe un producto con ese nombre', 409);
+  const r = await query(
+    `INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [Number(body.id_categoria), nombre, String(body.descripcion_producto).trim(), Number(body.precio_producto),
+      Number(body.cantidad_stock), `uploads/productos/${archivo.filename}`]);
+  return productoPublico(await obtener(r.insertId));
+}
+
+// Devuelve { producto, imagenAnterior } para que el controlador borre el archivo viejo
+async function actualizar(id, body, archivo) {
+  const actual = await obtener(id);
+  validarCampos(body, true);
+  if (body.id_categoria !== undefined && Number(body.id_categoria) !== actual.id_categoria) {
+    await validarCategoriaActiva(body.id_categoria);
+  }
+  if (body.nombre_producto !== undefined) {
+    const [dup] = await query('SELECT id_producto FROM producto WHERE nombre_producto = ? AND id_producto <> ?',
+      [String(body.nombre_producto).trim(), id]);
+    if (dup) throw new AppError('Ya existe un producto con ese nombre', 409);
+  }
+  const campos = []; const vals = [];
+  const set = (col, v) => { campos.push(`${col} = ?`); vals.push(v); };
+  if (body.nombre_producto !== undefined) set('nombre_producto', String(body.nombre_producto).trim());
+  if (body.descripcion_producto !== undefined) set('descripcion_producto', String(body.descripcion_producto).trim());
+  if (body.precio_producto !== undefined) set('precio_producto', Number(body.precio_producto));
+  if (body.cantidad_stock !== undefined) set('cantidad_stock', Number(body.cantidad_stock));
+  if (body.id_categoria !== undefined) set('id_categoria', Number(body.id_categoria));
+  if (archivo) set('imagen_producto', `uploads/productos/${archivo.filename}`);
+  if (!campos.length) throw new AppError('No se enviaron datos para actualizar', 400);
+  await query(`UPDATE producto SET ${campos.join(', ')} WHERE id_producto = ?`, [...vals, id]);
+  return { producto: productoPublico(await obtener(id)), imagenAnterior: archivo ? actual.imagen_producto : null };
+}
+
+async function inactivar(id) {
+  const p = await obtener(id);
+  if (p.estado_producto === 'Inactivo') throw new AppError('El producto ya está inactivo', 409);
+  await query("UPDATE producto SET estado_producto = 'Inactivo' WHERE id_producto = ?", [id]);
+  return productoPublico(await obtener(id));
+}
+
+async function activar(id) {
+  const p = await obtener(id);
+  if (p.estado_producto === 'Activo') throw new AppError('El producto ya está activo', 409);
+  if (p.estado_categoria !== 'Activo') {
+    throw new AppError('No se puede reactivar el producto porque su categoría está inactiva', 409);
+  }
+  await query("UPDATE producto SET estado_producto = 'Activo' WHERE id_producto = ?", [id]);
+  return productoPublico(await obtener(id));
+}
+
+module.exports = { listar, obtener, crear, actualizar, inactivar, activar };

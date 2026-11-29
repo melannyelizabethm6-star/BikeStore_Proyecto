@@ -1,0 +1,371 @@
+<mxfile host="Electron">
+  <diagram name="MER BikeStore sin ciclos" id="mer2">
+    <mxGraphModel dx="1288" dy="783" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3000" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=18;fontStyle=1;align=center" value="Modelo Entidad-Relación – BikeStore (sin ciclos cerrados)" vertex="1">
+          <mxGeometry x="1000" y="15" width="700" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="nota" parent="1" style="text;html=1;fontSize=12;align=left" value="Atributo con línea punteada = atributo derivado (se calcula, no se almacena)" vertex="1">
+          <mxGeometry x="80" y="1560" width="600" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="usuario" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="usuario" vertex="1">
+          <mxGeometry x="700" y="490" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pregunta_seguridad" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="pregunta_seguridad" vertex="1">
+          <mxGeometry x="84" y="490" width="232" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="carrito" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="carrito" vertex="1">
+          <mxGeometry x="1260" y="490" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pedido" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="pedido" vertex="1">
+          <mxGeometry x="1820" y="490" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pago_simulado" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="pago_simulado" vertex="1">
+          <mxGeometry x="2352" y="490" width="177" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="metodo_pago" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="metodo_pago" vertex="1">
+          <mxGeometry x="2362" y="930" width="155" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="producto" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="producto" vertex="1">
+          <mxGeometry x="1259" y="1070" width="122" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="categoria" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="categoria" vertex="1">
+          <mxGeometry x="1934" y="1070" width="133" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="contiene" parent="1" style="shape=associativeEntity;whiteSpace=wrap;html=1;align=center;fontSize=14;strokeWidth=2;" value="contiene" vertex="1">
+          <mxGeometry x="1240" y="770" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="r_elige" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="elige" vertex="1">
+          <mxGeometry x="410" y="485" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r_tiene" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="tiene" vertex="1">
+          <mxGeometry x="970" y="485" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r_origina" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="origina" vertex="1">
+          <mxGeometry x="1530" y="485" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r_genera" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="genera" vertex="1">
+          <mxGeometry x="2090" y="485" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r_utiliza" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="utiliza" vertex="1">
+          <mxGeometry x="2370" y="705" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r_clasifica" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=14;strokeWidth=2;" value="clasifica" vertex="1">
+          <mxGeometry x="1590" y="1065" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_id_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_usuario" vertex="1">
+          <mxGeometry x="383" y="415" width="116" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_nombre_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="nombre_usuario" vertex="1">
+          <mxGeometry x="403" y="262" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_correo_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="correo_usuario" vertex="1">
+          <mxGeometry x="547" y="201" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_contrasena_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="contrasena_usuario" vertex="1">
+          <mxGeometry x="670" y="130" width="181" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_respuesta_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="respuesta_usuario" vertex="1">
+          <mxGeometry x="813" y="201" width="173" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_estado_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_usuario" vertex="1">
+          <mxGeometry x="969" y="262" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_intentos_fallidos" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="intentos_fallidos" vertex="1">
+          <mxGeometry x="403" y="689" width="173" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_bloqueado_hasta" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="bloqueado_hasta" vertex="1">
+          <mxGeometry x="525" y="835" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_usuario_rol_usuario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="rol_usuario" vertex="1">
+          <mxGeometry x="727" y="829" width="124" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pregunta_seguridad_id_pregunta" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_pregunta" vertex="1">
+          <mxGeometry x="78" y="278" width="124" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pregunta_seguridad_texto_pregunta" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="texto_pregunta" vertex="1">
+          <mxGeometry x="66" y="722" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_carrito_id_carrito" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_carrito" vertex="1">
+          <mxGeometry x="1026" y="390" width="116" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_carrito_fecha_creacion" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="fecha_creacion" vertex="1">
+          <mxGeometry x="1136" y="264" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_carrito_estado_carrito" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_carrito" vertex="1">
+          <mxGeometry x="1313" y="249" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_carrito_total_carrito" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;dashed=1" value="total_carrito" vertex="1">
+          <mxGeometry x="1463" y="351" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pedido_numero_pedido" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="numero_pedido" vertex="1">
+          <mxGeometry x="1626" y="316" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pedido_fecha_pedido" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="fecha_pedido" vertex="1">
+          <mxGeometry x="1814" y="240" width="132" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pedido_estado_pedido" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_pedido" vertex="1">
+          <mxGeometry x="1994" y="316" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pedido_direccion_envio" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="direccion_envio" vertex="1">
+          <mxGeometry x="1802" y="760" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pago_simulado_id_pago_simulado" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_pago_simulado" vertex="1">
+          <mxGeometry x="2132" y="370" width="165" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pago_simulado_valor_pago" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="valor_pago" vertex="1">
+          <mxGeometry x="2273" y="199" width="116" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pago_simulado_estado_pago" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_pago" vertex="1">
+          <mxGeometry x="2467" y="256" width="124" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pago_simulado_fecha_pago" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="fecha_pago" vertex="1">
+          <mxGeometry x="2659" y="340" width="116" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_metodo_pago_id_metodo_pago" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_metodo_pago" vertex="1">
+          <mxGeometry x="2140" y="1022" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_metodo_pago_nombre_metodo" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="nombre_metodo" vertex="1">
+          <mxGeometry x="2370" y="1180" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_metodo_pago_estado_metodo" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_metodo" vertex="1">
+          <mxGeometry x="2596" y="1022" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_id_producto" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_producto" vertex="1">
+          <mxGeometry x="967" y="974" width="124" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_nombre_producto" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="nombre_producto" vertex="1">
+          <mxGeometry x="858" y="1114" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_descripcion_producto" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="descripcion_producto" vertex="1">
+          <mxGeometry x="953" y="1235" width="198" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_precio_producto" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="precio_producto" vertex="1">
+          <mxGeometry x="1021" y="1395" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_cantidad_stock" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="cantidad_stock" vertex="1">
+          <mxGeometry x="1192" y="1385" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_imagen_producto" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="imagen_producto" vertex="1">
+          <mxGeometry x="1341" y="1452" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_estado_producto" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_producto" vertex="1">
+          <mxGeometry x="1441" y="1317" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_producto_disponibilidad" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;dashed=1" value="disponibilidad" vertex="1">
+          <mxGeometry x="1595" y="1243" width="148" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_categoria_id_categoria" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;fontStyle=4" value="id_categoria" vertex="1">
+          <mxGeometry x="1934" y="840" width="132" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_categoria_nombre_categoria" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="nombre_categoria" vertex="1">
+          <mxGeometry x="2125" y="960" width="165" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_categoria_estado_categoria" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="estado_categoria" vertex="1">
+          <mxGeometry x="2125" y="1200" width="165" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_contiene_cantidad" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="cantidad" vertex="1">
+          <mxGeometry x="1487" y="665" width="99" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_contiene_precio_unitario" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="precio_unitario" vertex="1">
+          <mxGeometry x="1492" y="790" width="157" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_contiene_subtotal" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;;dashed=1" value="subtotal" vertex="1">
+          <mxGeometry x="1487" y="915" width="99" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r_elige_1" parent="1" edge="1" source="usuario" target="r_elige" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_elige_2" parent="1" edge="1" source="r_elige" target="pregunta_seguridad" value="1:N" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_tiene_1" parent="1" edge="1" source="usuario" target="r_tiene" value="1:N" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_tiene_2" parent="1" edge="1" source="r_tiene" target="carrito" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_origina_1" parent="1" edge="1" source="carrito" target="r_origina" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_origina_2" parent="1" edge="1" source="r_origina" target="pedido" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_genera_1" parent="1" edge="1" source="pedido" target="r_genera" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_genera_2" parent="1" edge="1" source="r_genera" target="pago_simulado" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_utiliza_1" parent="1" edge="1" source="pago_simulado" target="r_utiliza" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint x="28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_utiliza_2" parent="1" edge="1" source="r_utiliza" target="metodo_pago" value="1:N" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <mxPoint x="28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_clasifica_1" parent="1" edge="1" source="categoria" target="r_clasifica" value="1:N" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_r_clasifica_2" parent="1" edge="1" source="r_clasifica" target="producto" value="1:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_car_con" parent="1" edge="1" source="carrito" target="contiene" value="1:N" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint x="28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_con_prod" parent="1" edge="1" source="contiene" target="producto" value="N:1" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <mxPoint x="28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae_a_usuario_id_usuario" parent="1" edge="1" source="a_usuario_id_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_nombre_usuario" parent="1" edge="1" source="a_usuario_nombre_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_correo_usuario" parent="1" edge="1" source="a_usuario_correo_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_contrasena_usuario" parent="1" edge="1" source="a_usuario_contrasena_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_respuesta_usuario" parent="1" edge="1" source="a_usuario_respuesta_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_estado_usuario" parent="1" edge="1" source="a_usuario_estado_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_intentos_fallidos" parent="1" edge="1" source="a_usuario_intentos_fallidos" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_bloqueado_hasta" parent="1" edge="1" source="a_usuario_bloqueado_hasta" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_usuario_rol_usuario" parent="1" edge="1" source="a_usuario_rol_usuario" target="usuario" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pregunta_seguridad_id_pregunta" parent="1" edge="1" source="a_pregunta_seguridad_id_pregunta" target="pregunta_seguridad" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pregunta_seguridad_texto_pregunta" parent="1" edge="1" source="a_pregunta_seguridad_texto_pregunta" target="pregunta_seguridad" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_carrito_id_carrito" parent="1" edge="1" source="a_carrito_id_carrito" target="carrito" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_carrito_fecha_creacion" parent="1" edge="1" source="a_carrito_fecha_creacion" target="carrito" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_carrito_estado_carrito" parent="1" edge="1" source="a_carrito_estado_carrito" target="carrito" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_carrito_total_carrito" parent="1" edge="1" source="a_carrito_total_carrito" target="carrito" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pedido_numero_pedido" parent="1" edge="1" source="a_pedido_numero_pedido" target="pedido" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pedido_fecha_pedido" parent="1" edge="1" source="a_pedido_fecha_pedido" target="pedido" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pedido_estado_pedido" parent="1" edge="1" source="a_pedido_estado_pedido" target="pedido" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pedido_direccion_envio" parent="1" edge="1" source="a_pedido_direccion_envio" target="pedido" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pago_simulado_id_pago_simulado" parent="1" edge="1" source="a_pago_simulado_id_pago_simulado" target="pago_simulado" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pago_simulado_valor_pago" parent="1" edge="1" source="a_pago_simulado_valor_pago" target="pago_simulado" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pago_simulado_estado_pago" parent="1" edge="1" source="a_pago_simulado_estado_pago" target="pago_simulado" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_pago_simulado_fecha_pago" parent="1" edge="1" source="a_pago_simulado_fecha_pago" target="pago_simulado" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_metodo_pago_id_metodo_pago" parent="1" edge="1" source="a_metodo_pago_id_metodo_pago" target="metodo_pago" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_metodo_pago_nombre_metodo" parent="1" edge="1" source="a_metodo_pago_nombre_metodo" target="metodo_pago" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_metodo_pago_estado_metodo" parent="1" edge="1" source="a_metodo_pago_estado_metodo" target="metodo_pago" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_id_producto" parent="1" edge="1" source="a_producto_id_producto" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_nombre_producto" parent="1" edge="1" source="a_producto_nombre_producto" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_descripcion_producto" parent="1" edge="1" source="a_producto_descripcion_producto" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_precio_producto" parent="1" edge="1" source="a_producto_precio_producto" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_cantidad_stock" parent="1" edge="1" source="a_producto_cantidad_stock" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_imagen_producto" parent="1" edge="1" source="a_producto_imagen_producto" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_estado_producto" parent="1" edge="1" source="a_producto_estado_producto" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_producto_disponibilidad" parent="1" edge="1" source="a_producto_disponibilidad" target="producto" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_categoria_id_categoria" parent="1" edge="1" source="a_categoria_id_categoria" target="categoria" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_categoria_nombre_categoria" parent="1" edge="1" source="a_categoria_nombre_categoria" target="categoria" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_categoria_estado_categoria" parent="1" edge="1" source="a_categoria_estado_categoria" target="categoria" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_contiene_cantidad" parent="1" edge="1" source="a_contiene_cantidad" target="contiene" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_contiene_precio_unitario" parent="1" edge="1" source="a_contiene_precio_unitario" target="contiene" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_a_contiene_subtotal" parent="1" edge="1" source="a_contiene_subtotal" target="contiene" value="" style="endArrow=none;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

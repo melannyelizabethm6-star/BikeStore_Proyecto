@@ -1,0 +1,60 @@
+# ===== Bike Store – archivos que NUNCA se suben al repositorio =====
+
+# --- Secretos y configuración local (contraseñas de MySQL, JWT_SECRET, admin) ---
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials*.json
+
+# --- Ramcrack Request / clientes HTTP (guardan tokens Bearer, cookies y entornos) ---
+.api-request/
+.thunder-client/
+*.http-env.json
+
+# --- Claude / asistentes de IA ---
+CLAUDE.md
+.claude/
+**/.claude/
+
+# --- Dependencias y compilados ---
+node_modules/
+**/node_modules/
+dist/
+build/
+coverage/
+.cache/
+
+# --- Registros y volcados (pueden contener datos de usuarios) ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+logs/
+*.sql.gz
+*.dump
+backups/
+
+# --- Imágenes subidas por los usuarios en ejecución (se quedan en el servidor) ---
+# Se versionan solo las de ejemplo y las fotos de los datos de prueba.
+backend/uploads/productos/*
+!backend/uploads/productos/ejemplo-*
+!backend/uploads/productos/seed-*
+
+# --- Sesión de la descarga de imágenes de prueba (se regenera) ---
+backend/scripts/seed/imagenes-ok.json
+
+# --- Editor y sistema operativo ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

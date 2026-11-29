@@ -1,39 +1,35 @@
-const jwt = require('jsonwebtoken');
-const env = require('../config/env');
+const AppError = require('../utils/AppError');
+const { verificar } = require('../utils/jwt');
+const { query } = require('../config/db');
 
-function authenticate(req, res, next) {
-    const header = req.headers.authorization;
+async function verifyToken(req, res, next) {
+  try {
+    const header = req.headers.authorization || '';
+    const [tipo, token] = header.split(' ');
+    if (tipo !== 'Bearer' || !token) throw new AppError('Debe iniciar sesión (falta el token Bearer)', 401);
 
-    if (!header || !header.startsWith('Bearer')) {
-        return res.status(401).json({
-            ok:false,
-            message: 'Token requerido'
-        });
+    let payload;
+    try { payload = verificar(token); } catch { throw new AppError('Token inválido o vencido', 401); }
+    if (payload.proposito !== 'acceso') throw new AppError('Token inválido para esta operación', 401);
+
+    const [u] = await query(
+      'SELECT id_usuario, nombre_usuario, correo_usuario, rol_usuario, estado_usuario FROM usuario WHERE id_usuario = ?',
+      [payload.id_usuario]
+    );
+    if (!u) throw new AppError('El usuario del token ya no existe', 401);
+    if (u.estado_usuario !== 'Activo') {
+      throw new AppError('Su cuenta se encuentra inactiva. Comuníquese con el administrador', 403);
     }
-
-    const token = header.substring(7);
-
-    try{
-        req.user = jwt.verify(token, env.jwt.secret);
-        next();
-    } catch {
-        return res.status(401).json({
-            ok:false,
-            message: 'Token invalido o expirado'
-        });
-    }
+    req.user = u;
+    next();
+  } catch (e) { next(e); }
 }
 
-function authorize(...roles){
-    return (req,res,next) => {
-        if(!roles.includes(req.user.rol)) {
-            return res.status(403).json({
-                ok: false,
-                message: 'No tienes permisos para realizar esta operacion'
-            });
-        }
-        next();
-    };
-}
+const requireRole = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.rol_usuario)) {
+    return next(new AppError('No tiene permisos para realizar esta acción', 403));
+  }
+  next();
+};
 
-module.exports = {authenticate, authorize};
+module.exports = { verifyToken, requireRole };

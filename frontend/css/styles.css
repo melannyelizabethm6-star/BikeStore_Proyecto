@@ -1,0 +1,131 @@
+/* Bike Store – estilos (tomados del prototipo visual del equipo) */
+body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+
+/* ===== Utilidades ===== */
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* ===== Animación sutil del emblema redondo ===== */
+.brand-emblem {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.brand-logo-trigger:hover .brand-emblem {
+    transform: scale(1.06) rotate(-2deg);
+    box-shadow: 0 8px 24px -4px rgba(255, 85, 0, 0.45), 0 0 0 2px rgba(0, 209, 178, 0.45);
+}
+
+/* ===== Modo claro: fondo blanco en todo el sitio ===== */
+html:not(.dark) body { background:#ffffff; color:#111827; }
+html:not(.dark) :where(.bg-gray-950) { background-color:#f9fafb; }
+html:not(.dark) :where(.bg-gray-900) { background-color:#ffffff; }
+html:not(.dark) :where(.bg-gray-900\/50) { background-color:#f9fafb; }
+html:not(.dark) :where(.bg-gray-800) { background-color:#f3f4f6; }
+html:not(.dark) :where(.bg-brand-cardDark) { background-color:#ffffff; }
+html:not(.dark) header.bg-black\/80 { background-color:rgba(255,255,255,.92); }
+html:not(.dark) nav.bg-black\/60 { background-color:rgba(255,255,255,.96); }
+html:not(.dark) footer.bg-black { background-color:#f9fafb; }
+html:not(.dark) :where(.border-gray-800) { border-color:#e5e7eb; }
+html:not(.dark) :where(.border-gray-700) { border-color:#d1d5db; }
+html:not(.dark) :where(.border-gray-900) { border-color:#f3f4f6; }
+html:not(.dark) :where(.text-white) { color:#111827; }
+html:not(.dark) :where(.text-gray-100) { color:#111827; }
+html:not(.dark) :where(.text-gray-300) { color:#4b5563; }
+html:not(.dark) :where(.text-gray-400) { color:#6b7280; }
+html:not(.dark) :where(.text-gray-500) { color:#6b7280; }
+html:not(.dark) :where(.text-gray-600) { color:#6b7280; }
+html:not(.dark) :where(.text-brand-orange) { color:#c2410c; }
+html:not(.dark) :where(.text-brand-teal) { color:#007a69; }
+html:not(.dark) :where(.text-red-400) { color:#dc2626; }
+html:not(.dark) :where(.text-yellow-400) { color:#a16207; }
+html:not(.dark) .hover\:bg-gray-700:hover, html:not(.dark) .hover\:bg-gray-800:hover { background-color:#e5e7eb; }
+html:not(.dark) .hover\:text-white:hover { color:#000000; }
+html:not(.dark) .hover\:border-gray-700:hover { border-color:#9ca3af; }
+html:not(.dark) .hover\:text-red-400:hover { color:#dc2626; }
+html:not(.dark) .bg-brand-orange.text-white, html:not(.dark) .bg-red-600.text-white { color:#ffffff; }
+html:not(.dark) .ring-white { --tw-ring-color:#111827; }
+html:not(.dark) .ring-offset-gray-900 { --tw-ring-offset-color:#ffffff; }
+html:not(.dark) button.w-8.h-8.rounded-full.bg-gray-800 { background-color:#1f2937; }
+html:not(.dark) .hero-banner { background-image:linear-gradient(to right,#ffffff,#f3f4f6); }
+html:not(.dark) :where(.bg-gray-900, .bg-brand-cardDark).rounded-2xl,
+html:not(.dark) :where(.bg-gray-900, .bg-brand-cardDark).rounded-3xl { box-shadow:0 1px 3px rgba(17,24,39,.08); }
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-track { background:#f3f4f6; }
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb { background:#d1d5db; }
+
+/* ===== Sistema de diseño BikeStore ===== */
+:root{--primary:#FF5500;--primary-h:#e04b00;--secondary:#00D1B2;--r-sm:8px;--r-md:12px;--r-lg:16px;--sh-1:0 1px 2px rgba(0,0,0,.25);--sh-2:0 12px 32px rgba(0,0,0,.35);--t-fast:150ms;--t-base:220ms;--focus:#00D1B2}
+html:not(.dark){--focus:#0f766e;--sh-2:0 12px 32px rgba(17,24,39,.14)}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,a,select,input,textarea{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:not-allowed}
+.nav-link,.mnav{padding:.5rem .25rem}
+/* Texto sobre naranja siempre oscuro: contraste AA (6.5:1) */
+.bg-brand-orange,.hover\:bg-brand-orangeHover:hover{color:#0b0b0c!important}
+html:not(.dark) .bg-brand-orange.text-white{color:#0b0b0c}
+nav [aria-current="page"]{color:var(--primary);box-shadow:inset 0 -3px 0 var(--primary)}
+html:not(.dark) nav [aria-current="page"]{color:#c2410c;box-shadow:inset 0 -3px 0 #c2410c}
+.field-err{font-size:12px;line-height:1.35;font-weight:600;color:#fca5a5;margin-top:4px}
+.field-err:not(:empty)::before{content:"\26A0\FE0E ";}
+.form-err{min-height:1rem;margin-bottom:.5rem}
+html:not(.dark) .field-err{color:#b91c1c}
+[aria-invalid="true"]{border-color:#f87171!important}
+html:not(.dark) [aria-invalid="true"]{border-color:#b91c1c!important}
+.ok-note{font-size:13px;font-weight:600;padding:.6rem .75rem;margin-bottom:1rem;border-radius:var(--r-md);background:rgba(0,209,178,.14);color:#5eead4;border:1px solid rgba(0,209,178,.5)}
+html:not(.dark) .ok-note{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}
+/* Contrastes de texto secundario */
+html.dark :where(.text-gray-500,.text-gray-600){color:#9ca3af}
+html:not(.dark) :where(.text-gray-400,.text-gray-500,.text-gray-600){color:#4b5563}
+::placeholder{color:#9ca3af;opacity:1}
+html:not(.dark) ::placeholder{color:#6b7280}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== Tarjetas de producto: animación al pasar el mouse (o enfocar con teclado) ===== */
+.product-card{position:relative;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,border-color .25s ease}
+.product-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:2;background:linear-gradient(90deg,var(--primary),var(--secondary));transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.pc-img{transition:transform .6s cubic-bezier(.22,1,.36,1),filter .4s ease}
+.pc-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);transform:translateX(-120%)}
+.pc-media::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(255,85,0,.35),transparent 55%);opacity:0;transition:opacity .35s ease}
+.pc-title{transition:color .25s ease}
+@media (hover:hover){
+  .product-card:hover{transform:translateY(-8px);border-color:rgba(255,85,0,.7);box-shadow:0 18px 40px -12px rgba(255,85,0,.45),0 0 0 1px rgba(255,85,0,.35)}
+  .product-card:hover::before{transform:scaleX(1)}
+  .product-card:hover .pc-img{transform:scale(1.1);filter:saturate(1.15)}
+  .product-card:hover .pc-shine{animation:pc-shine .9s ease forwards}
+  .product-card:hover .pc-media::after{opacity:1}
+  .product-card:hover .pc-title{color:var(--primary)}
+}
+.product-card:focus-within{border-color:rgba(0,209,178,.7);box-shadow:0 0 0 2px rgba(0,209,178,.35)}
+.product-card:focus-within::before{transform:scaleX(1)}
+html:not(.dark) .product-card:hover .pc-title{color:#c2410c}
+html:not(.dark) .product-card:hover{box-shadow:0 18px 36px -14px rgba(194,65,12,.4),0 0 0 1px rgba(194,65,12,.3)}
+@keyframes pc-shine{to{transform:translateX(120%)}}
+
+/* ===== Tablero admin ===== */
+.rank-badge{background:#374151;color:#e5e7eb}
+.rank-1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111}
+.rank-2{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#111}
+.rank-3{background:linear-gradient(135deg,#f59e0b,#b45309);color:#111}
+html:not(.dark) .rank-badge:not(.rank-1):not(.rank-2):not(.rank-3){background:#e5e7eb;color:#111827}
+.rank-row{transition:transform var(--t-base),background-color var(--t-base)}
+.rank-row:hover{transform:translateX(4px)}
+.al-chip{border:1px solid transparent;transition:transform var(--t-fast),border-color var(--t-fast),background-color var(--t-fast)}
+.al-chip:hover{transform:translateY(-2px)}
+.al-all{background:rgba(255,255,255,.06);color:#e5e7eb}
+.al-out{background:rgba(220,38,38,.14);color:#f87171}
+.al-low{background:rgba(234,179,8,.14);color:#facc15}
+.al-chip.is-on{border-color:currentColor}
+html:not(.dark) .al-all{background:#f3f4f6;color:#111827}
+html:not(.dark) .al-out{background:#fef2f2;color:#b91c1c}
+html:not(.dark) .al-low{background:#fefce8;color:#a16207}
+html:not(.dark) :where(.bg-gray-800\/60){background-color:#f3f4f6}
+
+/* ===== Responsive: nada se sale de la pantalla ===== */
+html,body{overflow-x:clip}
+img{max-width:100%}
+table{min-width:0}
+@media (max-width:640px){
+  #admin-body table{font-size:11px}
+  #admin-body td,#admin-body th{white-space:nowrap}
+}

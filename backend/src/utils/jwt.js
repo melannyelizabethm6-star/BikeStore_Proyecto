@@ -1,17 +1,10 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 
-function createToken(user) {
-  return jwt.sign(
-    {
-      id_usuario: user.id_usuario,
-      nombre: user.nombre,
-      email: user.email,
-      rol: user.rol
-    },
-    env.jwt.secret,
-    { expiresIn: env.jwt.expiresIn }
-  );
+function firmar(payload, expiresIn = env.jwtExpiresIn) {
+  return jwt.sign(payload, env.jwtSecret, { expiresIn });
 }
-
-module.exports = { createToken };
+function verificar(token) {
+  return jwt.verify(token, env.jwtSecret);
+}
+module.exports = { firmar, verificar };

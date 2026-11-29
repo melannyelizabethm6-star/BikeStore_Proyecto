@@ -1,33 +1,21 @@
 const bcrypt = require('bcrypt');
-const pool = require('../config/db');
 const env = require('../config/env');
+const { query } = require('../config/db');
+const { normalizarRespuesta } = require('../utils/validators');
 
+// Crea el primer administrador si todavía no hay ninguno
 async function seedAdmin() {
-  const { name, email, password } = env.admin;
-
-  if (!name || !email || !password) {
-    console.log('Seed de admin omitido: ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD no configurados');
-    return;
-  }
-
-  const [existing] = await pool.execute(
-    'SELECT id_usuario FROM usuarios WHERE email = ?',
-    [email]
+  const [{ total }] = await query("SELECT COUNT(*) AS total FROM usuario WHERE rol_usuario = 'Administrador'");
+  if (total > 0) return;
+  const [pregunta] = await query('SELECT id_pregunta FROM pregunta_seguridad ORDER BY id_pregunta LIMIT 1');
+  if (!pregunta) throw new Error('No hay preguntas de seguridad (ejecute sql/bikestore.sql)');
+  const hash = await bcrypt.hash(env.admin.password, env.bcryptRounds);
+  const hashRta = await bcrypt.hash(normalizarRespuesta(env.admin.respuesta), env.bcryptRounds);
+  await query(
+    `INSERT INTO usuario (id_pregunta, nombre_usuario, correo_usuario, password_usuario, respuesta_usuario, rol_usuario)
+     VALUES (?, ?, ?, ?, ?, 'Administrador')`,
+    [pregunta.id_pregunta, env.admin.nombre, env.admin.email.toLowerCase(), hash, hashRta]
   );
-
-  if (existing.length) {
-    console.log('Seed de admin omitido: ya existe un usuario con ese email');
-    return;
-  }
-
-  const hash = await bcrypt.hash(password, 10);
-
-  await pool.execute(
-    'INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?)',
-    [name, email, hash, 'admin']
-  );
-
-  console.log(`Usuario admin creado: ${email}`);
+  console.log(`Administrador inicial creado: ${env.admin.email}`);
 }
-
 module.exports = seedAdmin;

@@ -1,26 +1,12 @@
-const authService = require('../services/auth.service');
+const svc = require('../services/auth.service');
+const wrap = (fn) => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
 
-async function register(req, res, next) {
-    try {
-        const { id_usuario } = await authService.registerUser(req.body);
-
-        return res.status(201).json({
-            ok: true,
-            message: 'Usuario registrado',
-            id_usuario
-        });
-    } catch (error) {
-        next(error);
-    }
-}
-
-async function login (req, res, next) {
-    try{
-        const{ user, token} = await authService.loginUser(req.body);
-        return res.json({ ok: true, user, token});
-    } catch (error){
-        next(error);
-    }
-}
-
-module.exports = { register, login};
+module.exports = {
+  preguntas: wrap(async (req, res) => res.json({ ok: true, preguntas: await svc.listarPreguntas() })),
+  registro: wrap(async (req, res) => res.status(201).json({ ok: true, message: 'Registro exitoso. Ya puede iniciar sesión', usuario: await svc.registrar(req.body) })),
+  login: wrap(async (req, res) => res.json({ ok: true, message: 'Inicio de sesión exitoso', ...(await svc.login(req.body)) })),
+  perfil: wrap(async (req, res) => res.json({ ok: true, usuario: await svc.perfil(req.user.id_usuario) })),
+  recuperarPregunta: wrap(async (req, res) => res.json({ ok: true, ...(await svc.obtenerPregunta(req.body)) })),
+  recuperarVerificar: wrap(async (req, res) => res.json({ ok: true, message: 'Respuesta correcta. Ya puede definir su nueva contraseña', ...(await svc.verificarRespuesta(req.body)) })),
+  recuperarRestablecer: wrap(async (req, res) => { await svc.restablecerPassword(req.body); res.json({ ok: true, message: 'Contraseña actualizada correctamente. Ya puede iniciar sesión' }); })
+};
