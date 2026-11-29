@@ -28,13 +28,14 @@ const subirImagenProducto = multer({
   storage, fileFilter, limits: { fileSize: env.maxImageMb * 1024 * 1024 }
 }).single('imagen_producto');
 
-// Borra una imagen subida (nunca las de ejemplo)
-function borrarImagen(ruta) {
+// Borra una imagen subida. Nunca las de ejemplo ni las de los datos de prueba (seed-*),
+// porque varias filas de producto comparten esos archivos. Devuelve una promesa.
+async function borrarImagen(ruta) {
   if (!ruta || /^https?:\/\//.test(ruta)) return;
   const nombre = path.basename(ruta);
-  if (nombre.startsWith('ejemplo-')) return;
+  if (nombre.startsWith('ejemplo-') || nombre.startsWith('seed-')) return;
   const archivo = path.join(UPLOAD_DIR, nombre);
-  if (archivo.startsWith(UPLOAD_DIR)) fs.promises.unlink(archivo).catch(() => {});
+  if (archivo.startsWith(UPLOAD_DIR)) await fs.promises.unlink(archivo).catch(() => {});
 }
 
 module.exports = { subirImagenProducto, borrarImagen, UPLOAD_DIR };

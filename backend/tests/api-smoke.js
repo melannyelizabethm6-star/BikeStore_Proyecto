@@ -1,6 +1,8 @@
 // Prueba de humo de toda la API. Uso: con el servidor corriendo -> npm run test:api
 const fs = require('fs');
 const path = require('path');
+// Usa el mismo .env del backend (correo y contraseña del administrador inicial)
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 const BASE = process.env.BASE_URL || 'http://localhost:3000/api';
 const ADMIN = { correo_usuario: process.env.ADMIN_EMAIL || 'admin@bikestore.com', password_usuario: process.env.ADMIN_PASSWORD || 'Admin123*' };
 let pass = 0, fail = 0;
@@ -40,7 +42,8 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('GET', '/catalogo?categoria=2'); check('filtro por categoría', r.data.productos.every((p) => p.id_categoria === 2));
   r = await call('GET', '/catalogo?buscar=zzzzz'); check('búsqueda sin resultados', r.status === 200 && r.data.total === 0);
   r = await call('GET', '/catalogo/categorias'); check('categorías activas', r.data.categorias.length >= 1);
-  r = await call('GET', '/catalogo/1'); check('detalle de producto', r.status === 200 && r.data.producto.id_producto === 1);
+  const idDetalle = (await call('GET', '/catalogo')).data.productos[0].id_producto; // cualquier producto activo
+  r = await call('GET', `/catalogo/${idDetalle}`); check('detalle de producto', r.status === 200 && r.data.producto.id_producto === idDetalle);
   r = await call('GET', '/catalogo/99999'); check('detalle inexistente 404', r.status === 404);
 
   console.log('\n[Registro HU 01]');
@@ -129,7 +132,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   check('segundo pedido (tarjeta) con otro número', r.status === 201 && r.data.pedido.numero_pedido !== numero, JSON.stringify(r.data));
 
   console.log('\n[Admin: categorías HU 19]');
-  r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('crear categoría', r.status === 201);
+  r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('crear categoría', r.status === 201, JSON.stringify(r.data));
   const idCat = r.data.categoria.id_categoria;
   r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('categoría repetida 409', r.status === 409);
   r = await call('POST', '/admin/categorias', { token: ta, body: {} }); check('categoría sin nombre 400', r.status === 400);

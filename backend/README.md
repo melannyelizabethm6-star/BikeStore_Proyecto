@@ -209,7 +209,7 @@ En Ramcrack: método **POST**, URL `{{base_url}}/admin/productos`, Auth Bearer `
 
 - El campo del archivo **debe llamarse `imagen_producto`**. Solo JPG o PNG (máx. 5 MB, ajustable con `MAX_IMAGE_MB`).
 - La respuesta trae `imagen_url` (ej. `/uploads/productos/1700000000-123.png`). Ábrala en el navegador: `http://localhost:3000/uploads/productos/...`.
-- Actualizar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar (y opcionalmente una nueva `imagen_producto`; la anterior se borra).
+- Actualizar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar (y opcionalmente una nueva `imagen_producto`; la anterior se borra, salvo las `ejemplo-*` y `seed-*`, que comparten varios productos).
 - Errores a probar: precio 0 → 400, cantidad negativa → 400, nombre repetido → 409, GIF → 400, sin imagen al crear → 400.
 - Inactivar/reactivar: `PATCH /admin/productos/7/inactivar` y `/activar` (no se reactiva si su categoría está inactiva). Un producto inactivo desaparece del catálogo.
 

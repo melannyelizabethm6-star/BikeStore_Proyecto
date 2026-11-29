@@ -17,7 +17,7 @@ module.exports = {
   prodActualizar: async (req, res, next) => {
     try {
       const r = await producto.actualizar(id(req), req.body, req.file);
-      if (r.imagenAnterior) borrarImagen(r.imagenAnterior);
+      if (r.imagenAnterior) await borrarImagen(r.imagenAnterior);
       res.json({ ok: true, message: 'Producto actualizado correctamente', producto: r.producto });
     } catch (e) { if (req.file) borrarImagen(req.file.filename); next(e); }
   },

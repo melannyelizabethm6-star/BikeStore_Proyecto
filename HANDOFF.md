@@ -97,7 +97,7 @@ Técnicas y de datos:
 7. JWT con `proposito` (`acceso` 8 h / `recuperacion` 10 min). Verificación en cada petición de que el usuario siga Activo.
 8. Inactivar en vez de borrar (RN-13). Categoría con productos activos no se inactiva; no se reactiva producto con categoría inactiva; admin no se desactiva a sí mismo; siempre ≥1 admin activo (marcadas "por validar con el cliente" en el diccionario).
 9. Umbral de existencias bajas = 5 (`STOCK_BAJO_UMBRAL`). **Confirmado por el usuario (2026-11-27)**; agregado al diccionario como RN-14.
-10. Imagen: campo multipart `imagen_producto`, solo JPG/PNG, máx 5 MB (`MAX_IMAGE_MB`), se guarda `uploads/productos/<ts>-<rnd>.ext`; al reemplazar se borra la anterior (nunca `ejemplo-*`).
+10. Imagen: campo multipart `imagen_producto`, solo JPG/PNG, máx 5 MB (`MAX_IMAGE_MB`), se guarda `uploads/productos/<ts>-<rnd>.ext`; al reemplazar se borra la anterior (nunca `ejemplo-*` ni `seed-*`, que comparten varios productos).
 11. Rutas bajo `/api`; admin en `/api/admin/*`; cliente en `/api/carrito`, `/api/pedidos`.
 12. Admin inicial creado por `seedAdmin` desde `.env` (`admin@bikestore.com` / `Admin123*`).
 13. Mensajes y códigos HTTP: 400 validación, 401 sin sesión/credenciales, 402 pago rechazado, 403 permisos/cuenta inactiva, 404, 409 regla de negocio, 429 bloqueo.
@@ -154,3 +154,8 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 - Tablas de Productos y Usuarios del admin paginadas (20 por página). Catálogo por tandas de 24 con "Ver más productos".
 - Tarjetas de producto con animación al pasar el mouse (elevación, borde/sombra naranja, zoom de imagen, brillo y barra superior); con teclado se resalta con `:focus-within`. Respeta `prefers-reduced-motion`.
 - Responsive verificado sin desbordes horizontales a 375, 768 y 1280 px. Solo frontend; backend sin cambios.
+
+## 15. Actualización 2026-11-29 – Verificación y seguridad
+- `npm run test:api` → **102 correctas, 0 con falla**. Ajustes: la prueba lee `backend/.env` (antes usaba el admin por defecto) y el detalle de producto usa un producto activo del catálogo (el id 1 está Inactivo en la BD del usuario).
+- `borrarImagen` ya no borra `seed-*` (compartidas por varios productos) y se espera el borrado antes de responder.
+- Raíz con `.gitignore` (excluye .env, .api-request con tokens, CLAUDE.md, .claude, node_modules). Repositorio: github.com/melannyelizabethm6-star/BikeStore_Proyecto (main). JWT_SECRET local cambiado por uno aleatorio.
