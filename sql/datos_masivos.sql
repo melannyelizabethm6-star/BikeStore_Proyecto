@@ -4,6 +4,8 @@
 -- Requiere: sql/bikestore.sql (y las imágenes uploads/productos/seed-*.jpg).
 SET NAMES utf8mb4;
 USE bikestore;
+SET @bs_safe_updates := @@SQL_SAFE_UPDATES;
+SET SQL_SAFE_UPDATES = 0;
 START TRANSACTION;
 
 -- 1) Limpia lo sembrado antes (no toca pedidos, administrador ni productos creados a mano)
@@ -124,7 +126,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Bicicletas, 'Plegable Volcán Explorer T651 R20', 'Bicicleta plegable Volcán línea Explorer, rodada 20, color azul, con 7 velocidades y plegado en 10 segundos.', 1137000.00, 34, 'uploads/productos/seed-bicicletas-010.jpg', 'Activo'),
  (@cat_Bicicletas, 'Infantil Andina Trail T330 R24', 'Bicicleta infantil Andina línea Trail, rodada 24, color verde, con frenos V-brake y ruedas de entrenamiento.', 1001000.00, 16, 'uploads/productos/seed-bicicletas-011.jpg', 'Activo'),
  (@cat_Bicicletas, 'Fixie Halcón Neo U677 R700c', 'Bicicleta de piñón fijo Halcón línea Neo, rodada 700c, color azul, con rines de perfil alto y piñón fijo/libre.', 1202000.00, 52, 'uploads/productos/seed-bicicletas-012.jpg', 'Activo'),
- (@cat_Bicicletas, 'Touring Quimbaya Trail V416 R700c', 'Bicicleta de cicloturismo Quimbaya línea Trail, rodada 700c, color gris, con 27 velocidades y cuadro de acero.', 6587000.00, 49, 'uploads/productos/seed-bicicletas-013.jpg', 'Activo');
+ (@cat_Bicicletas, 'Touring Quimbaya Trail V416 R700c', 'Bicicleta de cicloturismo Quimbaya línea Trail, rodada 700c, color gris, con 27 velocidades y cuadro de acero.', 6587000.00, 49, 'uploads/productos/seed-bicicletas-013.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Bicicletas, 'MTB Sierra Nevada Neo G135 R29', 'Bicicleta de montaña Sierra Nevada línea Neo, rodada 29, color rojo, con doble suspensión y transmisión 1x12.', 7417000.00, 11, 'uploads/productos/seed-bicicletas-014.jpg', 'Activo'),
  (@cat_Bicicletas, 'Ruta Orinoco Comp O924 R700c', 'Bicicleta de ruta Orinoco línea Comp, rodada 700c, color naranja, con ruedas aerodinámicas y cuadro de carbono.', 13582000.00, 5, 'uploads/productos/seed-bicicletas-015.jpg', 'Activo'),
@@ -225,7 +228,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Bicicletas, 'Plegable Ráfaga Neo X222 R16', 'Bicicleta plegable Ráfaga línea Neo, rodada 16, color gris, con cuadro de aluminio y 7 velocidades.', 3958000.00, 6, 'uploads/productos/seed-bicicletas-023.jpg', 'Activo'),
  (@cat_Bicicletas, 'Infantil Sierra Nevada Neo X665 R16', 'Bicicleta infantil Sierra Nevada línea Neo, rodada 16, color blanco, con cuadro liviano y cadena protegida.', 462000.00, 0, 'uploads/productos/seed-bicicletas-024.jpg', 'Activo'),
  (@cat_Bicicletas, 'Fixie Quimbaya Race F898 R700c', 'Bicicleta de piñón fijo Quimbaya línea Race, rodada 700c, color rojo, con rines de perfil alto y piñón fijo/libre.', 2580000.00, 42, 'uploads/productos/seed-bicicletas-025.jpg', 'Activo'),
- (@cat_Bicicletas, 'Touring Andina Classic Q295 R26', 'Bicicleta de cicloturismo Andina línea Classic, rodada 26, color azul, con dínamo en buje y dínamo en buje.', 5794000.00, 54, 'uploads/productos/seed-bicicletas-026.jpg', 'Activo');
+ (@cat_Bicicletas, 'Touring Andina Classic Q295 R26', 'Bicicleta de cicloturismo Andina línea Classic, rodada 26, color azul, con dínamo en buje y dínamo en buje.', 5794000.00, 54, 'uploads/productos/seed-bicicletas-026.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Bicicletas, 'MTB Magdalena Neo G338 R29', 'Bicicleta de montaña Magdalena línea Neo, rodada 29, color gris, con transmisión 1x12 y suspensión delantera.', 7247000.00, 55, 'uploads/productos/seed-bicicletas-027.jpg', 'Activo'),
  (@cat_Bicicletas, 'Ruta Sierra Nevada Comp O673 R700c', 'Bicicleta de ruta Sierra Nevada línea Comp, rodada 700c, color blanco, con grupo de 22 velocidades y grupo de 22 velocidades.', 5964000.00, 60, 'uploads/productos/seed-bicicletas-028.jpg', 'Activo'),
@@ -326,7 +330,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Bicicletas, 'Plegable Orinoco Explorer Y445 R20', 'Bicicleta plegable Orinoco línea Explorer, rodada 20, color verde, con cuadro de aluminio y cuadro de aluminio.', 1640000.00, 43, 'uploads/productos/seed-bicicletas-036.jpg', 'Inactivo'),
  (@cat_Bicicletas, 'Infantil Nevado Max Q572 R24', 'Bicicleta infantil Nevado línea Max, rodada 24, color gris, con cuadro liviano y cadena protegida.', 972000.00, 14, 'uploads/productos/seed-bicicletas-037.jpg', 'Activo'),
  (@cat_Bicicletas, 'Fixie Cóndor Lite C971 R700c', 'Bicicleta de piñón fijo Cóndor línea Lite, rodada 700c, color gris, con manubrio bullhorn y cuadro de acero.', 1814000.00, 3, 'uploads/productos/seed-bicicletas-038.jpg', 'Activo'),
- (@cat_Bicicletas, 'Touring Colibrí Lite J419 R26', 'Bicicleta de cicloturismo Colibrí línea Lite, rodada 26, color blanco, con dínamo en buje y dínamo en buje.', 5091000.00, 33, 'uploads/productos/seed-bicicletas-039.jpg', 'Activo');
+ (@cat_Bicicletas, 'Touring Colibrí Lite J419 R26', 'Bicicleta de cicloturismo Colibrí línea Lite, rodada 26, color blanco, con dínamo en buje y dínamo en buje.', 5091000.00, 33, 'uploads/productos/seed-bicicletas-039.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Bicicletas, 'MTB Colibrí Race Z305 R29', 'Bicicleta de montaña Colibrí línea Race, rodada 29, color azul, con frenos de disco hidráulicos y doble suspensión.', 3569000.00, 42, 'uploads/productos/seed-bicicletas-040.jpg', 'Inactivo'),
  (@cat_Bicicletas, 'Ruta Andina Pro L260 R700c', 'Bicicleta de ruta Andina línea Pro, rodada 700c, color gris, con cuadro de carbono y frenos de disco.', 9425000.00, 40, 'uploads/productos/seed-bicicletas-041.jpg', 'Activo'),
@@ -427,7 +432,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Bicicletas, 'Plegable Quimbaya Elite T460 R16', 'Bicicleta plegable Quimbaya línea Elite, rodada 16, color naranja, con 7 velocidades y 7 velocidades.', 1610000.00, 50, 'uploads/productos/seed-bicicletas-049.jpg', 'Activo'),
  (@cat_Bicicletas, 'Infantil Cóndor Expert T687 R12', 'Bicicleta infantil Cóndor línea Expert, rodada 12, color amarillo, con frenos V-brake y cuadro liviano.', 1035000.00, 0, 'uploads/productos/seed-bicicletas-050.jpg', 'Activo'),
  (@cat_Bicicletas, 'Fixie Sierra Nevada Comp I294 R700c', 'Bicicleta de piñón fijo Sierra Nevada línea Comp, rodada 700c, color rojo, con manubrio bullhorn y piñón fijo/libre.', 1863000.00, 46, 'uploads/productos/seed-bicicletas-051.jpg', 'Activo'),
- (@cat_Bicicletas, 'Touring Orinoco Race D672 R700c', 'Bicicleta de cicloturismo Orinoco línea Race, rodada 700c, color azul, con dínamo en buje y portaequipajes delantero y trasero.', 2882000.00, 15, 'uploads/productos/seed-bicicletas-052.jpg', 'Activo');
+ (@cat_Bicicletas, 'Touring Orinoco Race D672 R700c', 'Bicicleta de cicloturismo Orinoco línea Race, rodada 700c, color azul, con dínamo en buje y portaequipajes delantero y trasero.', 2882000.00, 15, 'uploads/productos/seed-bicicletas-052.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Bicicletas, 'MTB Puma Classic F133 R27.5', 'Bicicleta de montaña Puma línea Classic, rodada 27.5, color blanco, con doble suspensión y transmisión 1x12.', 4203000.00, 49, 'uploads/productos/seed-bicicletas-053.jpg', 'Activo'),
  (@cat_Bicicletas, 'Ruta Sierra Nevada Race Z667 R700c', 'Bicicleta de ruta Sierra Nevada línea Race, rodada 700c, color gris, con ruedas aerodinámicas y grupo de 22 velocidades.', 10771000.00, 57, 'uploads/productos/seed-bicicletas-054.jpg', 'Activo'),
@@ -528,7 +534,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Bicicletas, 'Plegable Cóndor Neo S529 R20', 'Bicicleta plegable Cóndor línea Neo, rodada 20, color azul, con 7 velocidades y plegado en 10 segundos.', 3811000.00, 28, 'uploads/productos/seed-bicicletas-062.jpg', 'Activo'),
  (@cat_Bicicletas, 'Infantil Orinoco Trail F520 R16', 'Bicicleta infantil Orinoco línea Trail, rodada 16, color amarillo, con cuadro liviano y frenos V-brake.', 677000.00, 0, 'uploads/productos/seed-bicicletas-063.jpg', 'Activo'),
  (@cat_Bicicletas, 'Fixie Magdalena Comp A490 R700c', 'Bicicleta de piñón fijo Magdalena línea Comp, rodada 700c, color amarillo, con manubrio bullhorn y rines de perfil alto.', 2136000.00, 57, 'uploads/productos/seed-bicicletas-064.jpg', 'Activo'),
- (@cat_Bicicletas, 'Touring Ráfaga Comp J299 R700c', 'Bicicleta de cicloturismo Ráfaga línea Comp, rodada 700c, color negro, con 27 velocidades y portaequipajes delantero y trasero.', 4628000.00, 37, 'uploads/productos/seed-bicicletas-065.jpg', 'Activo');
+ (@cat_Bicicletas, 'Touring Ráfaga Comp J299 R700c', 'Bicicleta de cicloturismo Ráfaga línea Comp, rodada 700c, color negro, con 27 velocidades y portaequipajes delantero y trasero.', 4628000.00, 37, 'uploads/productos/seed-bicicletas-065.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Bicicletas, 'MTB Orinoco Pro V711 R27.5', 'Bicicleta de montaña Orinoco línea Pro, rodada 27.5, color naranja, con doble suspensión y suspensión delantera.', 6356000.00, 5, 'uploads/productos/seed-bicicletas-066.jpg', 'Activo'),
  (@cat_Bicicletas, 'Ruta Cumbre Lite U228 R700c', 'Bicicleta de ruta Cumbre línea Lite, rodada 700c, color rojo, con frenos de disco y frenos de disco.', 9913000.00, 58, 'uploads/productos/seed-bicicletas-067.jpg', 'Activo'),
@@ -629,7 +636,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Bicicletas, 'Plegable Sierra Nevada Expert J123 R16', 'Bicicleta plegable Sierra Nevada línea Expert, rodada 16, color naranja, con cuadro de aluminio y 7 velocidades.', 1465000.00, 48, 'uploads/productos/seed-bicicletas-075.jpg', 'Activo'),
  (@cat_Bicicletas, 'Infantil Volcán Expert L462 R20', 'Bicicleta infantil Volcán línea Expert, rodada 20, color amarillo, con ruedas de entrenamiento y frenos V-brake.', 997000.00, 20, 'uploads/productos/seed-bicicletas-076.jpg', 'Activo'),
  (@cat_Bicicletas, 'Fixie Orinoco Comp Y605 R700c', 'Bicicleta de piñón fijo Orinoco línea Comp, rodada 700c, color amarillo, con piñón fijo/libre y manubrio bullhorn.', 1941000.00, 7, 'uploads/productos/seed-bicicletas-077.jpg', 'Activo'),
- (@cat_Bicicletas, 'Touring Pacífico Lite R731 R700c', 'Bicicleta de cicloturismo Pacífico línea Lite, rodada 700c, color blanco, con portaequipajes delantero y trasero y portaequipajes delantero y trasero.', 6460000.00, 32, 'uploads/productos/seed-bicicletas-078.jpg', 'Activo');
+ (@cat_Bicicletas, 'Touring Pacífico Lite R731 R700c', 'Bicicleta de cicloturismo Pacífico línea Lite, rodada 700c, color blanco, con portaequipajes delantero y trasero y portaequipajes delantero y trasero.', 6460000.00, 32, 'uploads/productos/seed-bicicletas-078.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Repuestos, 'Llanta Puma rodada 27.5 98', 'Llanta para bicicleta Puma, rodada 27.5. Compatible con la mayoría de bicicletas.', 231000.00, 44, 'uploads/productos/seed-repuestos-001.jpg', 'Activo'),
  (@cat_Repuestos, 'Neumático tubeless Halcón 27.5x2.4 66', 'Neumático sin cámara Halcón, 27.5x2.4. Compatible con la mayoría de bicicletas.', 203000.00, 0, 'uploads/productos/seed-repuestos-002.jpg', 'Activo'),
@@ -730,7 +738,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Repuestos, 'Rin Nevado 27.5 pulgadas 83', 'Rin de doble pared Nevado, 27.5 pulgadas. Compatible con la mayoría de bicicletas.', 201000.00, 7, 'uploads/productos/seed-repuestos-025.jpg', 'Activo'),
  (@cat_Repuestos, 'Tija de sillín Sierra Nevada 31.6 mm 14', 'Tija de sillín Sierra Nevada, 31.6 mm. Compatible con la mayoría de bicicletas.', 130000.00, 1, 'uploads/productos/seed-repuestos-026.jpg', 'Activo'),
  (@cat_Repuestos, 'Llanta Pacífico 700x32c 69', 'Llanta para bicicleta Pacífico, 700x32c. Compatible con la mayoría de bicicletas.', 46000.00, 33, 'uploads/productos/seed-repuestos-027.jpg', 'Activo'),
- (@cat_Repuestos, 'Neumático tubeless Quimbaya 27.5x2.4 43', 'Neumático sin cámara Quimbaya, 27.5x2.4. Compatible con la mayoría de bicicletas.', 278000.00, 7, 'uploads/productos/seed-repuestos-028.jpg', 'Activo');
+ (@cat_Repuestos, 'Neumático tubeless Quimbaya 27.5x2.4 43', 'Neumático sin cámara Quimbaya, 27.5x2.4. Compatible con la mayoría de bicicletas.', 278000.00, 7, 'uploads/productos/seed-repuestos-028.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Repuestos, 'Cámara Halcón válvula schrader 84', 'Cámara de aire Halcón, válvula schrader. Compatible con la mayoría de bicicletas.', 20000.00, 19, 'uploads/productos/seed-repuestos-029.jpg', 'Activo'),
  (@cat_Repuestos, 'Cadena Orinoco 8 velocidades 17', 'Cadena de transmisión Orinoco, 8 velocidades. Compatible con la mayoría de bicicletas.', 236000.00, 4, 'uploads/productos/seed-repuestos-030.jpg', 'Activo'),
@@ -831,7 +840,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Cascos, 'Casco de ruta Magdalena Naranja talla L 35', 'Casco aerodinámico para ruta, marca Magdalena, talla L, color naranja. Certificado de seguridad.', 183000.00, 50, 'uploads/productos/seed-cascos-001.jpg', 'Activo'),
  (@cat_Cascos, 'Casco urbano Orinoco Blanco talla M 84', 'Casco urbano con luz trasera, marca Orinoco, talla M, color blanco. Certificado de seguridad.', 308000.00, 3, 'uploads/productos/seed-cascos-002.jpg', 'Activo'),
  (@cat_Cascos, 'Casco integral Pacífico Naranja talla XL 33', 'Casco integral para enduro y descenso, marca Pacífico, talla XL, color naranja. Certificado de seguridad.', 1008000.00, 43, 'uploads/productos/seed-cascos-003.jpg', 'Activo'),
- (@cat_Cascos, 'Casco infantil Colibrí Gris talla S 87', 'Casco para niños con ajuste rápido, marca Colibrí, talla S, color gris. Certificado de seguridad.', 71000.00, 29, 'uploads/productos/seed-cascos-004.jpg', 'Activo');
+ (@cat_Cascos, 'Casco infantil Colibrí Gris talla S 87', 'Casco para niños con ajuste rápido, marca Colibrí, talla S, color gris. Certificado de seguridad.', 71000.00, 29, 'uploads/productos/seed-cascos-004.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES
  (@cat_Cascos, 'Casco MTB Magdalena Amarillo talla L 64', 'Casco para montaña con visera, marca Magdalena, talla L, color amarillo. Certificado de seguridad.', 201000.00, 3, 'uploads/productos/seed-cascos-005.jpg', 'Activo'),
  (@cat_Cascos, 'Casco de ruta Ráfaga Rojo talla S 96', 'Casco aerodinámico para ruta, marca Ráfaga, talla S, color rojo. Certificado de seguridad.', 369000.00, 21, 'uploads/productos/seed-cascos-006.jpg', 'Activo'),
@@ -932,7 +942,8 @@ INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, preci
  (@cat_Accesorios, 'Candado en U Tayrona Max 74', 'Candado de acero reforzado de la marca Tayrona.', 165000.00, 29, 'uploads/productos/seed-accesorios-003.jpg', 'Activo'),
  (@cat_Accesorios, 'Guantes Nevado Race 38', 'Guantes de ciclismo acolchados de la marca Nevado.', 97000.00, 48, 'uploads/productos/seed-accesorios-004.jpg', 'Activo'),
  (@cat_Accesorios, 'Caramañola Volcán Explorer 20', 'Botella para hidratación de la marca Volcán.', 21000.00, 0, 'uploads/productos/seed-accesorios-005.jpg', 'Activo'),
- (@cat_Accesorios, 'Portacaramañola Halcón Sport 12', 'Soporte para botella de la marca Halcón.', 72000.00, 27, 'uploads/productos/seed-accesorios-006.jpg', 'Activo');
+ (@cat_Accesorios, 'Portacaramañola Halcón Sport 12', 'Soporte para botella de la marca Halcón.', 72000.00, 27, 'uploads/productos/seed-accesorios-006.jpg', 'Activo')
+ON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;
 
 -- 4) Clientes
 SET @preg_0 := (SELECT id_pregunta FROM pregunta_seguridad ORDER BY id_pregunta LIMIT 1 OFFSET 0);
@@ -942,106 +953,107 @@ SET @preg_3 := (SELECT id_pregunta FROM pregunta_seguridad ORDER BY id_pregunta 
 SET @preg_4 := (SELECT id_pregunta FROM pregunta_seguridad ORDER BY id_pregunta LIMIT 1 OFFSET 4);
 SET @preg_1 := COALESCE(@preg_1, @preg_0), @preg_2 := COALESCE(@preg_2, @preg_0), @preg_3 := COALESCE(@preg_3, @preg_0), @preg_4 := COALESCE(@preg_4, @preg_0);
 INSERT INTO usuario (id_pregunta, nombre_usuario, correo_usuario, password_usuario, respuesta_usuario, estado_usuario, rol_usuario) VALUES
- (@preg_0, 'Natalia Ortiz Ospina', 'cliente001@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Sara López García', 'cliente002@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Esteban Martínez López', 'cliente003@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Andrés López Restrepo', 'cliente004@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Felipe Ospina López', 'cliente005@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Mariana Rojas Ortiz', 'cliente006@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Natalia Castro Rojas', 'cliente007@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Gabriela Vargas Rodríguez', 'cliente008@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Laura Ramírez Vargas', 'cliente009@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Sofía Ortiz Ramírez', 'cliente010@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_2, 'Paula Hernández López', 'cliente011@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Laura Castro Gómez', 'cliente012@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Laura Rojas Hernández', 'cliente013@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Paula García Ospina', 'cliente014@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Ana Ortiz Jiménez', 'cliente015@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Sofía Ospina Moreno', 'cliente016@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Gabriela Moreno Moreno', 'cliente017@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Julián Valencia Jiménez', 'cliente018@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Juliana Ortiz Restrepo', 'cliente019@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Paula García Valencia', 'cliente020@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_2, 'Paula Vargas Torres', 'cliente021@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Santiago Hernández Muñoz', 'cliente022@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Santiago Restrepo Martínez', 'cliente023@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Sara Martínez Ospina', 'cliente024@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Mariana Rodríguez Ramírez', 'cliente025@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Manuela Cárdenas Restrepo', 'cliente026@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Nicolás Rojas Castro', 'cliente027@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Manuela Caicedo López', 'cliente028@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Paula Ramírez Ortiz', 'cliente029@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Camila Rodríguez Cárdenas', 'cliente030@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_2, 'Paula Valencia Ospina', 'cliente031@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Santiago Torres Ortiz', 'cliente032@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Diego Rojas Caicedo', 'cliente033@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Carolina Ospina Hernández', 'cliente034@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'David Hernández Valencia', 'cliente035@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Natalia Castro Gómez', 'cliente036@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Daniela Ortiz Gómez', 'cliente037@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Sebastián Vargas Gómez', 'cliente038@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Andrés Moreno Caicedo', 'cliente039@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Santiago Torres Restrepo', 'cliente040@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_2, 'Luis Caicedo López', 'cliente041@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Carolina Ramírez Rodríguez', 'cliente042@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Miguel Restrepo López', 'cliente043@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Sara Caicedo García', 'cliente044@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Miguel Ramírez Rodríguez', 'cliente045@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'David Castro Hernández', 'cliente046@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Laura Martínez Moreno', 'cliente047@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Isabella Valencia Hernández', 'cliente048@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Ana Muñoz Valencia', 'cliente049@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Andrés Valencia Restrepo', 'cliente050@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_4, 'Ana Rojas Torres', 'cliente051@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Isabella Valencia López', 'cliente052@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Isabella Rodríguez Vargas', 'cliente053@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Carlos Moreno Torres', 'cliente054@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'David Gómez Moreno', 'cliente055@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Nicolás Jiménez Martínez', 'cliente056@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Sebastián Jiménez Hernández', 'cliente057@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Manuela Torres Rodríguez', 'cliente058@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Luis Caicedo Ortiz', 'cliente059@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Camila Cárdenas Hernández', 'cliente060@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_2, 'Carolina Martínez Muñoz', 'cliente061@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Santiago García Gómez', 'cliente062@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Esteban Moreno Martínez', 'cliente063@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Manuela Cárdenas Torres', 'cliente064@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Isabella Gómez García', 'cliente065@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_0, 'Andrés Martínez Martínez', 'cliente066@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Juan Martínez Moreno', 'cliente067@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Gabriela García Ramírez', 'cliente068@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Valentina Restrepo Valencia', 'cliente069@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Mariana Cárdenas Valencia', 'cliente070@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_3, 'Paula Martínez Ospina', 'cliente071@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Julián Cárdenas Ramírez', 'cliente072@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Juliana Vargas Castro', 'cliente073@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Gabriela Valencia Martínez', 'cliente074@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Sofía Moreno Hernández', 'cliente075@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Laura Moreno Cárdenas', 'cliente076@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Valentina Torres Hernández', 'cliente077@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Andrés Muñoz García', 'cliente078@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Mateo Ospina Moreno', 'cliente079@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Paula Restrepo Ramírez', 'cliente080@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_0, 'Alejandro Caicedo Rodríguez', 'cliente081@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Julián Cárdenas Valencia', 'cliente082@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Ana Hernández Rojas', 'cliente083@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Santiago Vargas Gómez', 'cliente084@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Sofía Torres Caicedo', 'cliente085@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Valentina Rodríguez Rodríguez', 'cliente086@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Julián Rojas Ramírez', 'cliente087@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Sofía Hernández Martínez', 'cliente088@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Julián Ortiz Moreno', 'cliente089@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Carlos Rodríguez Martínez', 'cliente090@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente'),
- (@preg_0, 'Juliana Caicedo Ortiz', 'cliente091@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Mariana Castro Gómez', 'cliente092@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Juan Ortiz Cárdenas', 'cliente093@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'David Torres Caicedo', 'cliente094@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_2, 'Ana Cárdenas Vargas', 'cliente095@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Carolina Martínez Ramírez', 'cliente096@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Luis García López', 'cliente097@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_1, 'Sofía Caicedo Restrepo', 'cliente098@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_4, 'Nicolás Torres Ospina', 'cliente099@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Activo', 'Cliente'),
- (@preg_3, 'Paula Ramírez Ospina', 'cliente100@bikestore.test', '$2b$10$vWQVosyKF6AT6KmQguoKBOmEoNBN0qc3kAs8Ah4aDuzsgBdPsD8yC', '$2b$10$HG3k3bHkpGEpRyBl/Y3SE.v6dyIm22JTjzoChBhE8KgzSCqj/Lp0.', 'Inactivo', 'Cliente');
+ (@preg_0, 'Natalia Ortiz Ospina', 'cliente001@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Sara López García', 'cliente002@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Esteban Martínez López', 'cliente003@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Andrés López Restrepo', 'cliente004@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Felipe Ospina López', 'cliente005@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Mariana Rojas Ortiz', 'cliente006@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Natalia Castro Rojas', 'cliente007@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Gabriela Vargas Rodríguez', 'cliente008@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Laura Ramírez Vargas', 'cliente009@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Sofía Ortiz Ramírez', 'cliente010@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_2, 'Paula Hernández López', 'cliente011@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Laura Castro Gómez', 'cliente012@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Laura Rojas Hernández', 'cliente013@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Paula García Ospina', 'cliente014@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Ana Ortiz Jiménez', 'cliente015@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Sofía Ospina Moreno', 'cliente016@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Gabriela Moreno Moreno', 'cliente017@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Julián Valencia Jiménez', 'cliente018@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Juliana Ortiz Restrepo', 'cliente019@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Paula García Valencia', 'cliente020@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_2, 'Paula Vargas Torres', 'cliente021@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Santiago Hernández Muñoz', 'cliente022@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Santiago Restrepo Martínez', 'cliente023@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Sara Martínez Ospina', 'cliente024@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Mariana Rodríguez Ramírez', 'cliente025@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Manuela Cárdenas Restrepo', 'cliente026@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Nicolás Rojas Castro', 'cliente027@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Manuela Caicedo López', 'cliente028@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Paula Ramírez Ortiz', 'cliente029@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Camila Rodríguez Cárdenas', 'cliente030@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_2, 'Paula Valencia Ospina', 'cliente031@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Santiago Torres Ortiz', 'cliente032@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Diego Rojas Caicedo', 'cliente033@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Carolina Ospina Hernández', 'cliente034@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'David Hernández Valencia', 'cliente035@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Natalia Castro Gómez', 'cliente036@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Daniela Ortiz Gómez', 'cliente037@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Sebastián Vargas Gómez', 'cliente038@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Andrés Moreno Caicedo', 'cliente039@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Santiago Torres Restrepo', 'cliente040@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_2, 'Luis Caicedo López', 'cliente041@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Carolina Ramírez Rodríguez', 'cliente042@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Miguel Restrepo López', 'cliente043@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Sara Caicedo García', 'cliente044@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Miguel Ramírez Rodríguez', 'cliente045@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'David Castro Hernández', 'cliente046@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Laura Martínez Moreno', 'cliente047@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Isabella Valencia Hernández', 'cliente048@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Ana Muñoz Valencia', 'cliente049@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Andrés Valencia Restrepo', 'cliente050@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_4, 'Ana Rojas Torres', 'cliente051@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Isabella Valencia López', 'cliente052@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Isabella Rodríguez Vargas', 'cliente053@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Carlos Moreno Torres', 'cliente054@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'David Gómez Moreno', 'cliente055@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Nicolás Jiménez Martínez', 'cliente056@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Sebastián Jiménez Hernández', 'cliente057@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Manuela Torres Rodríguez', 'cliente058@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Luis Caicedo Ortiz', 'cliente059@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Camila Cárdenas Hernández', 'cliente060@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_2, 'Carolina Martínez Muñoz', 'cliente061@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Santiago García Gómez', 'cliente062@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Esteban Moreno Martínez', 'cliente063@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Manuela Cárdenas Torres', 'cliente064@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Isabella Gómez García', 'cliente065@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_0, 'Andrés Martínez Martínez', 'cliente066@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Juan Martínez Moreno', 'cliente067@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Gabriela García Ramírez', 'cliente068@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Valentina Restrepo Valencia', 'cliente069@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Mariana Cárdenas Valencia', 'cliente070@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_3, 'Paula Martínez Ospina', 'cliente071@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Julián Cárdenas Ramírez', 'cliente072@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Juliana Vargas Castro', 'cliente073@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Gabriela Valencia Martínez', 'cliente074@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Sofía Moreno Hernández', 'cliente075@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Laura Moreno Cárdenas', 'cliente076@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Valentina Torres Hernández', 'cliente077@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Andrés Muñoz García', 'cliente078@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Mateo Ospina Moreno', 'cliente079@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Paula Restrepo Ramírez', 'cliente080@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_0, 'Alejandro Caicedo Rodríguez', 'cliente081@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Julián Cárdenas Valencia', 'cliente082@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Ana Hernández Rojas', 'cliente083@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Santiago Vargas Gómez', 'cliente084@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Sofía Torres Caicedo', 'cliente085@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Valentina Rodríguez Rodríguez', 'cliente086@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Julián Rojas Ramírez', 'cliente087@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Sofía Hernández Martínez', 'cliente088@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Julián Ortiz Moreno', 'cliente089@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Carlos Rodríguez Martínez', 'cliente090@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente'),
+ (@preg_0, 'Juliana Caicedo Ortiz', 'cliente091@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Mariana Castro Gómez', 'cliente092@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Juan Ortiz Cárdenas', 'cliente093@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'David Torres Caicedo', 'cliente094@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_2, 'Ana Cárdenas Vargas', 'cliente095@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Carolina Martínez Ramírez', 'cliente096@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Luis García López', 'cliente097@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_1, 'Sofía Caicedo Restrepo', 'cliente098@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_4, 'Nicolás Torres Ospina', 'cliente099@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Activo', 'Cliente'),
+ (@preg_3, 'Paula Ramírez Ospina', 'cliente100@bikestore.test', '$2b$10$VbLGccwsaPsdGbIq1O4dG.NYlWFX4tJuijhZsIwhiCDLNNWSaYE6i', '$2b$10$.VCsjgky./Gcu.JIm3gqBedcEwtdMIj70ksR8pGeF/duUUHI525Fi', 'Inactivo', 'Cliente')
+ON DUPLICATE KEY UPDATE correo_usuario = correo_usuario;
 
 -- 5) Carritos activos (sin pedido) con 1 a 10 productos
 INSERT INTO carrito (id_usuario) SELECT id_usuario FROM usuario WHERE correo_usuario = 'cliente001@bikestore.test';
@@ -2095,3 +2107,4 @@ INSERT INTO contiene (id_carrito, id_producto, cantidad, precio_unitario) SELECT
 UPDATE carrito SET total_carrito = (SELECT COALESCE(SUM(cantidad * precio_unitario), 0) FROM contiene WHERE id_carrito = @c) WHERE id_carrito = @c;
 
 COMMIT;
+SET SQL_SAFE_UPDATES = @bs_safe_updates;

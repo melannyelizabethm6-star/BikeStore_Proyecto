@@ -168,7 +168,8 @@ for (let i = 1; i <= 100; i++) {
   L.push(`-- ${productos.length} productos, ${clientes.length} clientes, ${clientes.length} carritos activos.`);
   L.push(`-- Clientes: cliente001${DOMINIO} … cliente100${DOMINIO} / contraseña ${PASSWORD} / respuesta ${RESPUESTA}`);
   L.push('-- Requiere: sql/bikestore.sql (y las imágenes uploads/productos/seed-*.jpg).');
-  L.push('SET NAMES utf8mb4;', 'USE bikestore;', 'START TRANSACTION;', '');
+  // SQL_SAFE_UPDATES: MySQL Workbench lo trae activo y bloquea los DELETE de limpieza (error 1175)
+  L.push('SET NAMES utf8mb4;', 'USE bikestore;', 'SET @bs_safe_updates := @@SQL_SAFE_UPDATES;', 'SET SQL_SAFE_UPDATES = 0;', 'START TRANSACTION;', '');
   L.push('-- 1) Limpia lo sembrado antes (no toca pedidos, administrador ni productos creados a mano)');
   L.push(`DELETE ct FROM contiene ct JOIN carrito c ON c.id_carrito = ct.id_carrito JOIN usuario u ON u.id_usuario = c.id_usuario
   WHERE u.correo_usuario LIKE '%${DOMINIO}' AND NOT EXISTS (SELECT 1 FROM pedido pe WHERE pe.id_carrito = c.id_carrito);`);
@@ -191,7 +192,8 @@ for (let i = 1; i <= 100; i++) {
     const filas = productos.slice(i, i + 100).map((p) =>
       ` (@cat_${p.cat}, ${q(p.nombre)}, ${q(p.desc)}, ${p.precio.toFixed(2)}, ${p.stock}, ${q(p.img)}, ${q(p.estado)})`);
     L.push('INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto, estado_producto) VALUES');
-    L.push(filas.join(',\n') + ';');
+    // Si un producto de una carga anterior no se pudo borrar (está en el carrito de otro usuario), se conserva
+    L.push(filas.join(',\n') + '\nON DUPLICATE KEY UPDATE nombre_producto = nombre_producto;');
   }
   L.push('');
 
@@ -201,7 +203,7 @@ for (let i = 1; i <= 100; i++) {
   }
   L.push('SET @preg_1 := COALESCE(@preg_1, @preg_0), @preg_2 := COALESCE(@preg_2, @preg_0), @preg_3 := COALESCE(@preg_3, @preg_0), @preg_4 := COALESCE(@preg_4, @preg_0);');
   L.push('INSERT INTO usuario (id_pregunta, nombre_usuario, correo_usuario, password_usuario, respuesta_usuario, estado_usuario, rol_usuario) VALUES');
-  L.push(clientes.map((c) => ` (@preg_${c.pregunta}, ${q(c.nombre)}, ${q(c.correo)}, ${q(hashPass)}, ${q(hashResp)}, ${q(c.estado)}, 'Cliente')`).join(',\n') + ';', '');
+  L.push(clientes.map((c) => ` (@preg_${c.pregunta}, ${q(c.nombre)}, ${q(c.correo)}, ${q(hashPass)}, ${q(hashResp)}, ${q(c.estado)}, 'Cliente')`).join(',\n') + '\nON DUPLICATE KEY UPDATE correo_usuario = correo_usuario;', ''); // cliente con pedidos de una carga anterior: se conserva
 
   L.push('-- 5) Carritos activos (sin pedido) con 1 a 10 productos');
   for (const c of clientes) {
@@ -212,10 +214,21 @@ for (let i = 1; i <= 100; i++) {
     L.push(') v ON v.nom = p.nombre_producto;');
     L.push('UPDATE carrito SET total_carrito = (SELECT COALESCE(SUM(cantidad * precio_unitario), 0) FROM contiene WHERE id_carrito = @c) WHERE id_carrito = @c;');
   }
-  L.push('', 'COMMIT;', '');
+  L.push('', 'COMMIT;', 'SET SQL_SAFE_UPDATES = @bs_safe_updates;', '');
 
   const salida = path.join(__dirname, '..', '..', 'sql', 'datos_masivos.sql');
   fs.writeFileSync(salida, L.join('\n'), 'utf8');
+  // Archivo único: esquema + datos de prueba + datos masivos (crea la BD ya poblada)
+  const sqlDir = path.dirname(salida);
+  const leer = (f) => fs.readFileSync(path.join(sqlDir, f), 'utf8').replace(/^﻿/, '');
+  fs.writeFileSync(path.join(sqlDir, 'bikestore_completo.sql'), [
+    '-- =====================================================================',
+    '-- BIKE STORE - Base de datos COMPLETA y poblada (un solo archivo)',
+    '-- = bikestore.sql + datos_prueba.sql + datos_masivos.sql (lo genera scripts/generar-datos-masivos.js; no editar a mano)',
+    '-- ATENCIÓN: borra y vuelve a crear la base de datos bikestore.',
+    '-- Workbench: abrir y ejecutar todo con el rayo. Consola: mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore_completo.sql',
+    '-- =====================================================================',
+    leer('bikestore.sql'), '', leer('datos_prueba.sql'), '', L.join('\n'), ''].join('\n'), 'utf8');
   const lineas = clientes.reduce((s, c) => s + c.items.length, 0);
   console.log(`Escrito ${path.relative(process.cwd(), salida)}: ${productos.length} productos, ${clientes.length} clientes, ${lineas} líneas de carrito.`);
 

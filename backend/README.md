@@ -43,7 +43,15 @@ backend/
 
 ## 3. Puesta en marcha (paso a paso)
 
-**Paso 1 – Crear la base de datos.** Desde la carpeta raíz del proyecto (`bike_store`):
+**Paso 1 – Crear la base de datos.**
+
+**Opción rápida (recomendada): un solo archivo con todo.** `sql/bikestore_completo.sql` crea la BD y la deja poblada (esquema + datos de prueba + 900 productos y 100 clientes con carrito). En Workbench: *File → Open SQL Script* → `bikestore_completo.sql` → ejecutar todo con el rayo. Por consola, desde la raíz:
+```bash
+mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore_completo.sql
+```
+Borra y vuelve a crear la BD `bikestore`. Funciona con el *Safe Updates mode* de Workbench activo (lo desactiva solo durante el script y lo restaura).
+
+**Opción por partes.** Desde la carpeta raíz del proyecto (`bike_store`):
 ```bash
 mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore.sql
 mysql -u root -p --default-character-set=utf8mb4 < sql/datos_prueba.sql

@@ -159,3 +159,8 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 - `npm run test:api` → **102 correctas, 0 con falla**. Ajustes: la prueba lee `backend/.env` (antes usaba el admin por defecto) y el detalle de producto usa un producto activo del catálogo (el id 1 está Inactivo en la BD del usuario).
 - `borrarImagen` ya no borra `seed-*` (compartidas por varios productos) y se espera el borrado antes de responder.
 - Raíz con `.gitignore` (excluye .env, .api-request con tokens, CLAUDE.md, .claude, node_modules). Repositorio: github.com/melannyelizabethm6-star/BikeStore_Proyecto (main). JWT_SECRET local cambiado por uno aleatorio.
+
+## 16. Actualización 2026-11-30 – Carga de datos sin errores
+- Error reportado en otro PC: Workbench "Safe Updates" (Error 1175) bloqueaba los DELETE de limpieza de `datos_masivos.sql`. Ahora el script desactiva `SQL_SAFE_UPDATES` solo durante la ejecución y lo restaura.
+- Recarga tolerante: `ON DUPLICATE KEY UPDATE` (no-op) en productos y clientes sembrados que no se pudieron borrar (en carritos ajenos o con pedidos).
+- Nuevo `sql/bikestore_completo.sql` (generado): esquema + datos_prueba + datos_masivos en un archivo. Probado en BD temporal con safe updates activo: desde cero, recarga con datos cruzados y segunda recarga, sin errores.
