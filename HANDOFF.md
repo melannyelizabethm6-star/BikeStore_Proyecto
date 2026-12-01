@@ -164,3 +164,7 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 - Error reportado en otro PC: Workbench "Safe Updates" (Error 1175) bloqueaba los DELETE de limpieza de `datos_masivos.sql`. Ahora el script desactiva `SQL_SAFE_UPDATES` solo durante la ejecución y lo restaura.
 - Recarga tolerante: `ON DUPLICATE KEY UPDATE` (no-op) en productos y clientes sembrados que no se pudieron borrar (en carritos ajenos o con pedidos).
 - Nuevo `sql/bikestore_completo.sql` (generado): esquema + datos_prueba + datos_masivos en un archivo. Probado en BD temporal con safe updates activo: desde cero, recarga con datos cruzados y segunda recarga, sin errores.
+
+## 17. Actualización 2026-12-01 – Diccionario (pedido del usuario)
+- `referencias/Ev_Diccionario…docx`: correo de Gaby en lugar del marcador; nombre de la BD `bikestore` (antes `BD_bikestore`, igual que crea el SQL); filas de `pago_simulado` en el orden del SQL. Verificado por script: 9 tablas, nombres, orden, tipos, longitudes y nulos coinciden con `sql/bikestore.sql`.
+- El diccionario ya no se versiona (está en .gitignore): se entrega solo en Taiga. ER y MER se dejan como están por decisión del usuario (no tocar). En Taiga el diccionario (PDF del 19-nov) está desactualizado; falta subir el corregido.
