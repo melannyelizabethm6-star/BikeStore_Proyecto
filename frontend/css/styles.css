@@ -55,7 +55,7 @@ html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb { background:#d1d5db;
 
 /* ===== Sistema de diseño BikeStore ===== */
 :root{--primary:#7AB32E;--primary-h:#5E9E1E;--secondary:#8CC63F;--r-sm:8px;--r-md:12px;--r-lg:16px;--sh-1:0 1px 2px rgba(0,0,0,.25);--sh-2:0 12px 32px rgba(0,0,0,.35);--t-fast:150ms;--t-base:220ms;--focus:#8CC63F}
-html:not(.dark){--focus:#0f766e;--sh-2:0 12px 32px rgba(17,24,39,.14)}
+html:not(.dark){--focus:#4d7c0f;--sh-2:0 12px 32px rgba(17,24,39,.14)}
 :where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 button,a,select,input,textarea{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast)}
 button:active:not(:disabled){transform:scale(.97)}
@@ -404,3 +404,24 @@ html.dark .f-range input[type=range]::-webkit-slider-thumb { background:var(--bs
 }
 .pc2:focus-within, .cat-tile:focus-visible { border-color:#8CC63F; box-shadow:0 0 0 2px rgba(140,198,63,.55); }
 .cat-tile:focus-visible::before { transform:scaleX(1); }
+
+/* =====================================================================
+   Enfoque de los campos (tienda y admin): borde verde por dentro del campo.
+   No crece hacia afuera, así no tapa la etiqueta de arriba ("Buscar", "Rol"...).
+   ===================================================================== */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea):not([aria-invalid="true"]):focus,
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea):not([aria-invalid="true"]):focus-visible {
+  outline:none !important;
+  border-color:var(--focus) !important;
+  box-shadow:inset 0 0 0 1px var(--focus) !important;
+}
+/* Campos que van dentro de otro recuadro: se marca el recuadro, no el campo */
+.hsearch input:focus, .hsearch input:focus-visible, .qty input:focus, .qty input:focus-visible { box-shadow:none !important; border-color:var(--bs-line) !important; }
+.hsearch input:focus, .hsearch input:focus-visible { border-color:transparent !important; }
+.qty:focus-within { border-color:var(--focus); box-shadow:inset 0 0 0 1px var(--focus); }
+.hsearch:focus-within { border-color:var(--bs-acc); box-shadow:inset 0 0 0 1px var(--bs-acc); }
+/* Botones y enlaces: contorno verde más delgado y pegado */
+:where(a,button,summary):focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+/* Campo con error y seleccionado: sigue en rojo, también por dentro */
+[aria-invalid="true"]:focus { outline:none !important; box-shadow:inset 0 0 0 1px #b91c1c !important; }
+html.dark [aria-invalid="true"]:focus { box-shadow:inset 0 0 0 1px #f87171 !important; }

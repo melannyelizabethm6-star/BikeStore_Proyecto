@@ -3,6 +3,8 @@ const AppError = require('../utils/AppError');
 const { MSG_INCOMPLETO, esVacio } = require('../utils/validators');
 const { productoPublico } = require('../utils/format');
 
+const STOCK_MAX = 9999; // tope de existencias por producto
+
 const BASE = `SELECT p.*, c.nombre_categoria, c.estado_categoria
                 FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria`;
 
@@ -39,6 +41,7 @@ function validarCampos({ nombre_producto, descripcion_producto, precio_producto,
   if (cantidad_stock !== undefined) {
     const n = Number(cantidad_stock);
     if (!Number.isInteger(n) || n < 0) throw new AppError('La cantidad no puede ser negativa y debe ser un número entero', 400);
+    if (n > STOCK_MAX) throw new AppError('La cantidad máxima permitida es 9.999 unidades', 400);
   }
 }
 
