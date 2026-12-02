@@ -28,7 +28,7 @@
 
     <!-- CABECERA (azul oscuro en modo claro y oscuro) -->
     <header id="site-header" class="site-header bs-header sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center gap-3 lg:gap-6">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center gap-3 lg:gap-6">
             <button type="button" onclick="switchView('home')" aria-label="BIKE STORE - Ir al inicio" class="brand-logo-trigger flex items-center gap-3.5 text-left group focus:outline-none rounded-full pr-2">
                 <!-- Emblema Circular Vectorial -->
                 <div class="brand-emblem relative w-12 h-12 rounded-full flex-shrink-0 shadow-lg shadow-black/30 overflow-hidden ring-2 ring-[#8CC63F]/70">
@@ -163,7 +163,7 @@
             <div class="bs-hero relative overflow-hidden">
                 <img class="bs-hero-img" src="https://images.unsplash.com/photo-1668936132135-f2844ef1735b?auto=format&fit=crop&w=2000&q=80" onerror="this.onerror=null;this.src=assetUrl('/uploads/productos/ejemplo-bicicleta.png')" alt="">
                 <div class="bs-hero-shade" aria-hidden="true"></div>
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
+                <div class="relative max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
                     <div id="hero-slides" class="hero-slides" aria-live="polite">
                         <div class="hero-slide is-on">
                             <h1>Explora nuevas <span>rutas</span></h1>
@@ -191,7 +191,7 @@
 
             <!-- Beneficios -->
             <div class="bs-perks">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4">
+                <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4">
                     <div class="perk2"><i data-lucide="credit-card"></i><span>Paga con tarjeta o Nequi</span></div>
                     <div class="perk2"><i data-lucide="file-text"></i><span>Factura en PDF</span></div>
                     <div class="perk2"><i data-lucide="shopping-cart"></i><span>Tu carrito queda guardado</span></div>
@@ -200,7 +200,7 @@
             </div>
 
             <!-- Categorías -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-12">
                 <div class="sec-head"><h2 class="sec-title">Categorías</h2><button onclick="switchView('catalog')" class="sec-link">Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                     <button type="button" onclick="goCategoria('Bicicletas')" class="cat-tile"><span class="cat-img" data-catimg="Bicicletas"><i data-lucide="bike"></i></span><span class="cat-label">Bicicletas</span><span class="cat-count" data-cat="Bicicletas"></span></button>
@@ -211,13 +211,13 @@
             </div>
 
             <!-- Bicicletas destacadas -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-12">
                 <div class="sec-head"><h2 class="sec-title">Bicicletas destacadas</h2><button onclick="goCategoria('Bicicletas')" class="sec-link">Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" id="featured-bikes-grid"></div>
             </div>
 
             <!-- Repuestos y accesorios -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div class="sec-head"><h2 class="sec-title">Repuestos y accesorios</h2><button onclick="switchView('catalog')" class="sec-link">Ver catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5" id="accessories-grid"></div>
             </div>
@@ -228,13 +228,13 @@
             <div class="bs-hero bs-hero-sm relative overflow-hidden">
                 <img class="bs-hero-img" src="https://images.unsplash.com/photo-1779114690396-a1115352c0cb?auto=format&fit=crop&w=2000&q=80" onerror="this.onerror=null;this.src=assetUrl('/uploads/productos/ejemplo-bicicleta.png')" alt="">
                 <div class="bs-hero-shade" aria-hidden="true"></div>
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+                <div class="relative max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
                     <h1 id="catalog-title">Productos</h1>
                     <p id="catalog-sub">Explora toda nuestra gama y filtra según tu necesidad.</p>
                 </div>
             </div>
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 <nav class="crumbs" aria-label="Ruta de navegación"><button onclick="switchView('home')">Inicio</button><span>›</span><button onclick="resetCatalog()">Productos</button><span id="crumb-cat"></span></nav>
 
                 <div class="lg:hidden mb-4"><button type="button" id="filtros-btn" onclick="toggleFiltros()" class="f-toggle w-full justify-center" aria-expanded="false" aria-controls="filtros"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Filtros</button></div>
@@ -282,21 +282,21 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5" id="catalog-products-grid"></div>
+                        <div class="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-5" id="catalog-products-grid"></div>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- VISTA 3: MIS PEDIDOS (HU 06 - historial y factura) -->
-        <section id="view-orders" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section id="view-orders" class="view-section hidden max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <h1 class="text-3xl font-extrabold mb-2">Mis pedidos</h1>
             <p class="text-gray-400 text-sm mb-6">Historial de compras y facturas.</p>
             <div id="orders-body"></div>
         </section>
 
         <!-- VISTA 4: PANEL DE ADMINISTRACIÓN -->
-        <section id="view-admin" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section id="view-admin" class="view-section hidden max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <h1 class="text-3xl font-extrabold mb-6">Panel de administración</h1>
             <div class="flex flex-wrap gap-2 mb-6" id="admin-tabs"></div>
             <div id="admin-body"></div>
@@ -353,7 +353,7 @@
 
     <!-- FOOTER -->
     <footer class="bs-footer py-12 mt-16 text-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
             <div class="space-y-3">
                 <!-- Emblema Redondo en Footer -->
                 <div class="flex items-center gap-3">
@@ -399,7 +399,7 @@
                 <p class="text-xs text-gray-500">Lunes a Sábado: 8:00 AM - 6:00 PM<br>Domingos: Salidas de Ruta</p>
             </div>
         </div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-gray-900 text-center text-xs text-gray-600">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-gray-900 text-center text-xs text-gray-600">
             <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-2">
                 <button type="button" onclick="openLegal('terminos')" class="hover:text-white underline">Términos y condiciones</button>
                 <button type="button" onclick="openLegal('privacidad')" class="hover:text-white underline">Política de tratamiento de datos (Habeas Data)</button>
