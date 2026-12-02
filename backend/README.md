@@ -104,6 +104,24 @@ Con el servidor prendido abra `http://localhost:3000` en el navegador. Esta es l
 
 También se puede abrir `frontend/index.html` con Live Server (puerto 5500) o como archivo normal. En ese caso `js/api.js` llama a `http://localhost:3000/api`, así que el backend tiene que estar prendido igual.
 
+### Paso 5 (opcional): abrir la tienda desde otro dispositivo
+
+Sirve para ver la página en el celular o en otro computador que esté conectado a la misma red Wi-Fi.
+
+1. Arranque el servidor con `npm run dev`. Además de `localhost`, sale una línea así:
+   `En la red local: http://172.30.4.196:3000`
+2. Esa es la IP del computador. También se puede ver con el comando `ipconfig` en la línea "Dirección IPv4" del adaptador Wi-Fi.
+3. En el otro dispositivo abra el navegador y escriba esa dirección con `:3000` al final, por ejemplo `http://172.30.4.196:3000`.
+
+Cosas a tener en cuenta:
+
+- Los dos dispositivos tienen que estar en la misma red Wi-Fi.
+- La IP puede cambiar si se conecta a otra red o reinicia el router. Por eso conviene mirarla cada vez que arranca el servidor.
+- La primera vez que Node arranca, Windows pregunta si lo deja pasar por el firewall. Hay que darle Permitir. Si no se hizo y el otro dispositivo no carga la página, ejecute esto en PowerShell como administrador:
+  `New-NetFirewallRule -DisplayName "Bike Store 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow`
+- En algunas redes, como las del SENA o de universidades, el Wi-Fi no deja que los dispositivos se vean entre sí. En ese caso funciona con la zona Wi-Fi (hotspot) del celular.
+- Use siempre la dirección con `:3000`. Si abre la página con Live Server en el otro dispositivo, no va a encontrar la API.
+
 ### 3.1 Qué hace cada parte del frontend
 
 | Pantalla | Quién la usa | Qué rutas de la API usa |

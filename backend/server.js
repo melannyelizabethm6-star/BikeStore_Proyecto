@@ -1,3 +1,4 @@
+const os = require('os');
 const app = require('./src/app');
 const env = require('./src/config/env');
 const { pool } = require('./src/config/db');
@@ -22,6 +23,13 @@ async function main() {
   app.listen(env.port, () => {
     console.log(`Bike Store API lista en http://localhost:${env.port}`);
     console.log(`Prueba rápida: http://localhost:${env.port}/api/health`);
+    // Direcciones para abrir la tienda desde otro dispositivo conectado a la misma red
+    // (se omiten adaptadores virtuales como WSL, VirtualBox o VMware)
+    const ips = Object.entries(os.networkInterfaces())
+      .filter(([nombre]) => !/vethernet|wsl|virtualbox|vmware|hyper-v/i.test(nombre))
+      .flatMap(([, lista]) => lista)
+      .filter((i) => i.family === 'IPv4' && !i.internal).map((i) => i.address);
+    ips.forEach((ip) => console.log(`En la red local: http://${ip}:${env.port}`));
   });
 }
 main();
