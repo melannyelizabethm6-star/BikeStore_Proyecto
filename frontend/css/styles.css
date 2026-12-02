@@ -366,9 +366,9 @@ body { -webkit-font-smoothing:antialiased; }
 @media (max-width:1023px){ .bs-hero:not(.bs-hero-sm) .bs-hero-img{object-position:68% 30%} .bs-hero:not(.bs-hero-sm) .bs-hero-shade{background:linear-gradient(90deg, rgba(14,26,36,.9) 0%, rgba(14,26,36,.6) 55%, rgba(14,26,36,.15) 100%)} }
 @media (min-width:1024px){ .bs-hero:not(.bs-hero-sm) .bs-hero-img{left:0;width:100%} }
 .bs-hero-sm .bs-hero-img { object-position:center 60%; }
-/* Imágenes de producto sobre fondo claro, completas */
+/* Imágenes de producto: llenan todo el ancho de la tarjeta, sin franjas blancas */
 .pc-media, .cat-img { background:#eef0f2; }
-.pc-img, .cat-img img { object-fit:contain !important; }
+.pc-img, .cat-img img { display:block; width:100%; height:100%; object-fit:cover !important; object-position:center; }
 .cat-img { aspect-ratio:4/3; background:#f3f4f6; }
 html.dark .pc-media, html.dark .cat-img { background:#e9ecef; }
 
