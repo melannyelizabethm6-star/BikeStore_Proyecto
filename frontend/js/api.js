@@ -5,7 +5,16 @@
 const BACKEND_URL = window.BIKESTORE_API || 'http://localhost:3000';
 const API_ORIGIN = (/^https?:$/.test(location.protocol) && location.port === '3000') ? '' : BACKEND_URL;
 const API_BASE = API_ORIGIN + '/api';
-const assetUrl = (u) => (!u ? '' : /^https?:\/\//.test(u) ? u : API_ORIGIN + u);
+// Las imágenes de ejemplo del backend se muestran con las del diseño (carpeta img/productos del frontend).
+// Los repuestos tienen su propia imagen de ejemplo; catDe guarda la categoría de cada producto.
+const catDe = {};
+const assetUrl = (u, cat) => {
+  if (!u) return '';
+  if (/^https?:\/\//.test(u)) return u;
+  const m = /uploads\/productos\/ejemplo-(\w+)\.png$/.exec(u);
+  if (m) return `img/productos/ejemplo-${String(cat || '').toLowerCase() === 'repuestos' ? 'repuesto' : m[1]}.png`;
+  return API_ORIGIN + u;
+};
 
 const Session = {
   KEY: 'bs_session',

@@ -5,14 +5,14 @@
     <script>try{if(localStorage.getItem("bs_theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BIKE STORE - Tienda de Bicicletas</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230B132B' stroke='%23FF5500' stroke-width='4'/%3E%3Ccircle cx='33' cy='63' r='11' fill='none' stroke='%2300D1B2' stroke-width='4'/%3E%3Ccircle cx='68' cy='63' r='11' fill='none' stroke='%2300D1B2' stroke-width='4'/%3E%3Cpath d='M22 44h16l5 14h18l8-16H41' fill='none' stroke='%23FF5500' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M56 58L78 33M78 33h-10M78 33v10' fill='none' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230E1A24' stroke='%238CC63F' stroke-width='4'/%3E%3Ccircle cx='33' cy='63' r='11' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3Ccircle cx='68' cy='63' r='11' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3Cpath d='M22 44h16l5 14h18l8-16H41' fill='none' stroke='%238CC63F' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M56 58L78 33M78 33h-10M78 33v10' fill='none' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <!-- Tailwind CSS (CDN, versión fija) -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: { extend: {
-                colors: { brand: { orange:'#FF5500', orangeHover:'#e04b00', teal:'#00D1B2', tealHover:'#00b89d', darkBg:'#121316', cardDark:'#1c1e22', lightBg:'#E8E5DC', cardLight:'#FFFFFF' } },
+                colors: { brand: { orange:'#5E9E1E', orangeHover:'#4d7c0f', teal:'#8CC63F', tealHover:'#7AB32E', darkBg:'#121316', cardDark:'#1c1e22', lightBg:'#E8E5DC', cardLight:'#FFFFFF' } },
                 fontFamily: { sans: ['Inter', 'sans-serif'] }
             } }
         }
@@ -26,30 +26,29 @@
 </head>
 <body class="bg-brand-darkBg text-gray-100 min-h-screen flex flex-col transition-colors duration-300">
 
-    <!-- NAVBAR -->
-    <header id="site-header" class="site-header sticky top-0 z-40 bg-black/80 backdrop-blur-md border-b border-gray-800 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <!-- Logo Redondo Profesional (Concordante con Bike Store E-commerce) -->
+    <!-- CABECERA (azul oscuro en modo claro y oscuro) -->
+    <header id="site-header" class="site-header bs-header sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center gap-3 lg:gap-6">
             <button type="button" onclick="switchView('home')" aria-label="BIKE STORE - Ir al inicio" class="brand-logo-trigger flex items-center gap-3.5 text-left group focus:outline-none rounded-full pr-2">
                 <!-- Emblema Circular Vectorial -->
-                <div class="brand-emblem relative w-12 h-12 rounded-full flex-shrink-0 shadow-lg shadow-brand-orange/25 overflow-hidden ring-2 ring-brand-orange/70">
+                <div class="brand-emblem relative w-12 h-12 rounded-full flex-shrink-0 shadow-lg shadow-black/30 overflow-hidden ring-2 ring-[#8CC63F]/70">
                     <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
                         <defs>
                             <!-- Fondo circular profundo -->
                             <radialGradient id="bsBadgeBg" cx="35%" cy="25%" r="80%">
-                                <stop offset="0%" stop-color="#1E293B"/>
-                                <stop offset="60%" stop-color="#0F172A"/>
-                                <stop offset="100%" stop-color="#060913"/>
+                                <stop offset="0%" stop-color="#1A2833"/>
+                                <stop offset="60%" stop-color="#0E1A24"/>
+                                <stop offset="100%" stop-color="#081018"/>
                             </radialGradient>
                             <!-- Gradiente Naranja Marca -->
                             <linearGradient id="bsOrangeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#FF5500"/>
-                                <stop offset="100%" stop-color="#FF8A00"/>
+                                <stop offset="0%" stop-color="#7AB32E"/>
+                                <stop offset="100%" stop-color="#A3D65C"/>
                             </linearGradient>
                             <!-- Gradiente Turquesa / Azul Deportivo -->
                             <linearGradient id="bsTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#00D1B2"/>
-                                <stop offset="100%" stop-color="#0EA5E9"/>
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="100%" stop-color="#D9EFC0"/>
                             </linearGradient>
                         </defs>
 
@@ -58,14 +57,14 @@
                         <!-- Anillo interior de precisión -->
                         <circle cx="60" cy="60" r="53" fill="none" stroke="url(#bsTealGrad)" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 4"/>
                         <!-- Resplandor sutil central -->
-                        <circle cx="60" cy="62" r="34" fill="#FF5500" fill-opacity="0.08"/>
+                        <circle cx="60" cy="62" r="34" fill="#7AB32E" fill-opacity="0.08"/>
 
                         <!-- Rueda Trasera (con puntos de carrito e-commerce) -->
                         <circle cx="38" cy="76" r="14.5" fill="none" stroke="url(#bsTealGrad)" stroke-width="4.5"/>
                         <circle cx="38" cy="76" r="3" fill="#FFFFFF"/>
                         <!-- Rueditas de carrito integradas en la base -->
-                        <circle cx="33" cy="85" r="2.2" fill="#FF6B00"/>
-                        <circle cx="43" cy="85" r="2.2" fill="#FF6B00"/>
+                        <circle cx="33" cy="85" r="2.2" fill="#8CC63F"/>
+                        <circle cx="43" cy="85" r="2.2" fill="#8CC63F"/>
 
                         <!-- Rueda Delantera -->
                         <circle cx="83" cy="76" r="14.5" fill="none" stroke="url(#bsTealGrad)" stroke-width="4.5"/>
@@ -95,194 +94,197 @@
                 <div class="flex flex-col">
                     <div class="flex items-center tracking-tight leading-none">
                         <span class="text-xl sm:text-2xl font-black uppercase text-white">BIKE</span>
-                        <span class="text-xl sm:text-2xl font-light uppercase text-brand-orange ml-1">STORE</span>
+                        <span class="text-xl sm:text-2xl font-light uppercase text-[#8CC63F] ml-1">STORE</span>
                     </div>
-                    <span class="text-[10px] font-bold uppercase tracking-[0.26em] text-brand-teal mt-1 leading-none">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.26em] logo-sub mt-1 leading-none">
                         TIENDA ONLINE
                     </span>
                 </div>
             </button>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
-                <button onclick="switchView('home')" id="nav-home" aria-current="page" class="nav-link text-brand-orange transition">INICIO</button>
-                <button onclick="switchView('catalog')" id="nav-catalog" class="nav-link text-gray-300 hover:text-white transition">PRODUCTOS</button>
-                <button onclick="switchView('orders')" id="nav-orders" class="cliente-link hidden nav-link text-gray-300 hover:text-white transition">MIS PEDIDOS</button>
-                <button onclick="switchView('admin')" id="nav-admin" class="admin-link hidden nav-link text-brand-teal transition">ADMIN</button>
+            <!-- Menú de escritorio -->
+            <nav class="hnav hidden lg:flex items-center gap-1 text-sm font-semibold" aria-label="Principal">
+                <button onclick="switchView('home')" id="nav-home" aria-current="page" class="nav-link">Inicio</button>
+                <button onclick="switchView('catalog')" id="nav-catalog" class="nav-link">Productos</button>
+                <button onclick="goCategoria('Bicicletas')" class="nav-link" data-catnav="Bicicletas">Bicicletas</button>
+                <button onclick="goCategoria('Cascos')" class="nav-link" data-catnav="Cascos">Cascos</button>
+                <button onclick="goCategoria('Accesorios')" class="nav-link" data-catnav="Accesorios">Accesorios</button>
+                <button onclick="goCategoria('Repuestos')" class="nav-link" data-catnav="Repuestos">Repuestos</button>
+                <button onclick="switchView('orders')" id="nav-orders" class="cliente-link hidden nav-link">Mis pedidos</button>
+                <button onclick="switchView('admin')" id="nav-admin" class="admin-link hidden nav-link nav-admin">Admin</button>
             </nav>
 
-            <!-- Actions & Theme Toggle -->
-            <div class="flex items-center space-x-3 sm:space-x-4">
-                <!-- Theme switch mode button -->
-                <button onclick="toggleTheme()" title="Cambiar Tema (Claro/Oscuro)" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 transition">
+            <!-- Buscador -->
+            <form class="hsearch hidden md:flex ml-auto" role="search" onsubmit="buscarCabecera(event)">
+                <label for="header-search" class="sr-only">Buscar productos</label>
+                <input id="header-search" type="search" placeholder="Buscar..." autocomplete="off">
+                <button type="submit" aria-label="Buscar"><i data-lucide="search" class="w-4 h-4"></i></button>
+            </form>
+
+            <!-- Acciones -->
+            <div class="hactions flex items-center gap-1 sm:gap-2 ml-auto md:ml-0">
+                <button onclick="focusSearch()" aria-label="Buscar productos" class="hbtn hidden sm:grid md:hidden"><i data-lucide="search" class="w-5 h-5"></i></button>
+                <button onclick="toggleTheme()" title="Cambiar Tema (Claro/Oscuro)" aria-label="Cambiar tema claro u oscuro" class="hbtn hidden sm:grid">
                     <i data-lucide="sun" id="theme-icon-sun" class="w-5 h-5 hidden"></i>
                     <i data-lucide="moon" id="theme-icon-moon" class="w-5 h-5"></i>
                 </button>
-
-                <!-- Search button -->
-                <button onclick="focusSearch()" aria-label="Buscar productos" class="hidden sm:block p-2 text-gray-300 hover:text-white transition">
-                    <i data-lucide="search" class="w-5 h-5"></i>
+                <button id="user-btn" onclick="openAuth('login')" class="huser max-w-[6.5rem] sm:max-w-[12rem] truncate">Ingresar</button>
+                <button onclick="toggleCartDrawer(true)" aria-label="Abrir carrito" class="hbtn relative">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="cart-badge" class="cart-dot absolute -top-0.5 -right-0.5 text-[10px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center font-bold">0</span>
                 </button>
-
-                <button id="user-btn" onclick="openAuth('login')" class="max-w-[6.5rem] sm:max-w-[12rem] truncate px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-xl text-xs font-bold transition">Ingresar</button>
-                <!-- Cart Button -->
-                <button onclick="toggleCartDrawer(true)" aria-label="Abrir carrito" class="relative p-2 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition">
-                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-brand-orange text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
-                </button>
+                <button id="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu" class="hbtn lg:hidden"><i data-lucide="menu" class="w-6 h-6"></i></button>
             </div>
         </div>
+        <!-- Menú de celular y tablet -->
+        <nav id="mobile-menu" aria-label="Navegación móvil" class="mmenu hidden lg:hidden">
+            <button onclick="switchView('home');toggleMenu(false)" id="mnav-home" aria-current="page" class="mnav">Inicio</button>
+            <button onclick="switchView('catalog');toggleMenu(false)" id="mnav-catalog" class="mnav">Productos</button>
+            <button onclick="goCategoria('Bicicletas');toggleMenu(false)" class="mnav">Bicicletas</button>
+            <button onclick="goCategoria('Cascos');toggleMenu(false)" class="mnav">Cascos</button>
+            <button onclick="goCategoria('Accesorios');toggleMenu(false)" class="mnav">Accesorios</button>
+            <button onclick="goCategoria('Repuestos');toggleMenu(false)" class="mnav">Repuestos</button>
+            <button onclick="switchView('orders');toggleMenu(false)" id="mnav-orders" class="mnav cliente-link hidden">Mis pedidos</button>
+            <button onclick="switchView('admin');toggleMenu(false)" id="mnav-admin" class="mnav admin-link hidden">Admin</button>
+            <button onclick="focusSearch();toggleMenu(false)" class="mnav sm:hidden">Buscar</button>
+            <button onclick="toggleTheme()" class="mnav sm:hidden">Cambiar tema</button>
+        </nav>
     </header>
-    <nav aria-label="Navegación móvil" class="md:hidden sticky top-20 z-30 flex bg-black/80 backdrop-blur-md border-b border-gray-800 text-xs font-bold">
-        <button onclick="switchView('home')" id="mnav-home" aria-current="page" class="mnav flex-1 min-h-[48px] px-2">INICIO</button>
-        <button onclick="switchView('catalog')" id="mnav-catalog" class="mnav flex-1 min-h-[48px] px-2">PRODUCTOS</button>
-        <button onclick="switchView('orders')" id="mnav-orders" class="mnav cliente-link hidden flex-1 min-h-[48px] px-2">MIS PEDIDOS</button>
-        <button onclick="switchView('admin')" id="mnav-admin" class="mnav admin-link hidden flex-1 min-h-[48px] px-2 text-brand-teal">ADMIN</button>
-    </nav>
 
 
     <!-- CONTENIDO PRINCIPAL -->
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:bg-brand-orange focus:text-black focus:px-4 focus:py-2 focus:rounded-lg">Saltar al contenido</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:bg-[#8CC63F] focus:text-black focus:px-4 focus:py-2 focus:rounded-lg">Saltar al contenido</a>
     <div id="api-offline" class="hidden bg-red-600 text-white text-sm font-semibold text-center px-4 py-2" role="alert"></div>
     <main id="main" tabindex="-1" class="flex-grow">
 
         <!-- VISTA 1: INICIO -->
         <section id="view-home" class="view-section">
-            <!-- Portada con bicicleta 3D (Three.js) -->
-            <div class="hero-banner hero-2026 relative overflow-hidden border-b border-gray-800">
-                <div class="hero-bg" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span><span class="hero-grid"></span></div>
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 md:py-20 grid lg:grid-cols-2 gap-6 lg:gap-10 items-center">
-                    <div class="space-y-6 z-10 hero-copy">
-                        <span class="chip-live inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider"><span class="dot-live"></span> Colección 2026 disponible</span>
-                        <h1 class="hero-title text-4xl sm:text-5xl xl:text-7xl font-black tracking-tight uppercase">Tu próxima ruta <br><span class="text-gradient">empieza aquí.</span></h1>
-                        <p class="text-gray-400 text-base md:text-lg max-w-lg">Bicicletas de montaña, ruta, urbanas y BMX, además de cascos, repuestos y accesorios de marcas reales. Encuentra la tuya y sal a rodar hoy mismo.</p>
-                        <div class="flex flex-wrap gap-3 pt-1">
-                            <button onclick="switchView('catalog')" class="btn-glow px-7 py-4 bg-brand-orange hover:bg-brand-orangeHover text-white font-bold rounded-2xl uppercase tracking-wider text-sm flex items-center gap-2">
-                                <i data-lucide="compass" class="w-5 h-5"></i> Explorar catálogo
-                            </button>
-                            <button onclick="goCategoria('Bicicletas')" class="btn-ghost px-7 py-4 rounded-2xl font-bold uppercase tracking-wider text-sm flex items-center gap-2">
-                                <i data-lucide="bike" class="w-5 h-5"></i> Ver bicicletas
-                            </button>
+            <!-- Portada con foto y mensajes que rotan -->
+            <div class="bs-hero relative overflow-hidden">
+                <img class="bs-hero-img" src="https://images.unsplash.com/photo-1668936132135-f2844ef1735b?auto=format&fit=crop&w=2000&q=80" onerror="this.onerror=null;this.src=assetUrl('/uploads/productos/ejemplo-bicicleta.png')" alt="">
+                <div class="bs-hero-shade" aria-hidden="true"></div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
+                    <div id="hero-slides" class="hero-slides" aria-live="polite">
+                        <div class="hero-slide is-on">
+                            <h1>Explora nuevas <span>rutas</span></h1>
+                            <p>Bicicletas de montaña, ruta, urbanas y BMX para tus próximas aventuras.</p>
+                            <button onclick="switchView('catalog')" class="btn-primary">Comprar ahora <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                         </div>
-                        <dl class="hero-stats grid grid-cols-3 gap-3 pt-2 max-w-md">
-                            <div class="stat"><dt>Productos</dt><dd data-stat="total">—</dd></div>
-                            <div class="stat"><dt>Categorías</dt><dd data-stat="categorias">—</dd></div>
-                            <div class="stat"><dt>Marcas</dt><dd data-stat="marcas">—</dd></div>
-                        </dl>
+                        <div class="hero-slide">
+                            <h2 class="h1">Protege cada <span>salida</span></h2>
+                            <p>Cascos para ruta, montaña y ciudad, muchos con sistema MIPS.</p>
+                            <button onclick="goCategoria('Cascos')" class="btn-primary">Ver cascos <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="hero-slide">
+                            <h2 class="h1">Tu bici siempre <span>a punto</span></h2>
+                            <p>Repuestos y accesorios de marcas reales como Shimano, Maxxis y Topeak.</p>
+                            <button onclick="goCategoria('Repuestos')" class="btn-primary">Ver repuestos <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        </div>
                     </div>
-                    <div class="hero-stage relative">
-                        <div class="stage-ring" aria-hidden="true"></div>
-                        <div id="hero-3d" class="relative w-full h-[300px] sm:h-[400px] lg:h-[480px] cursor-grab" role="img" aria-label="Modelo 3D de una bicicleta; se puede girar arrastrando"></div>
-                        <img id="hero-fallback" alt="Bicicleta" class="hidden absolute inset-0 m-auto max-h-full object-contain">
-                        <div class="stage-ui flex flex-wrap items-center justify-between gap-3 px-2 pt-2">
-                            <p class="text-[11px] text-gray-400 flex items-center gap-1.5"><i data-lucide="move-3d" class="w-4 h-4"></i> Arrastra para girar la bici</p>
-                            <div class="flex items-center gap-2" role="group" aria-label="Color del cuadro">
-                                <button type="button" class="swatch is-on" style="--c:#FF5500" onclick="bikeColor('#FF5500',this)" aria-label="Cuadro naranja" aria-pressed="true"></button>
-                                <button type="button" class="swatch" style="--c:#00D1B2" onclick="bikeColor('#00D1B2',this)" aria-label="Cuadro turquesa" aria-pressed="false"></button>
-                                <button type="button" class="swatch" style="--c:#e5e7eb" onclick="bikeColor('#e5e7eb',this)" aria-label="Cuadro blanco" aria-pressed="false"></button>
-                                <button type="button" class="swatch" style="--c:#1f2937" onclick="bikeColor('#1f2937',this)" aria-label="Cuadro negro" aria-pressed="false"></button>
-                            </div>
-                        </div>
+                    <div class="hero-dots" role="group" aria-label="Cambiar mensaje de la portada">
+                        <button type="button" class="is-on" onclick="verSlide(0)" aria-label="Mensaje 1"></button>
+                        <button type="button" onclick="verSlide(1)" aria-label="Mensaje 2"></button>
+                        <button type="button" onclick="verSlide(2)" aria-label="Mensaje 3"></button>
                     </div>
                 </div>
             </div>
 
-            <!-- Cinta de marcas -->
-            <div class="marquee border-b border-gray-800" aria-label="Marcas que manejamos">
-                <div class="marquee-track"><span>Specialized</span><span>Trek</span><span>Giant</span><span>Scott</span><span>Cannondale</span><span>GW</span><span>Brompton</span><span>Mongoose</span><span>Giro</span><span>Bell</span><span>Fox</span><span>POC</span><span>Kask</span><span>Shimano</span><span>SRAM</span><span>Garmin</span><span>Wahoo</span><span>Continental</span><span>Maxxis</span><span>Schwalbe</span><span>Topeak</span><span>Lezyne</span><span>Abus</span><span aria-hidden="true">Specialized</span><span aria-hidden="true">Trek</span><span aria-hidden="true">Giant</span><span aria-hidden="true">Scott</span><span aria-hidden="true">Cannondale</span><span aria-hidden="true">GW</span><span aria-hidden="true">Brompton</span><span aria-hidden="true">Mongoose</span><span aria-hidden="true">Giro</span><span aria-hidden="true">Bell</span><span aria-hidden="true">Fox</span><span aria-hidden="true">POC</span><span aria-hidden="true">Kask</span><span aria-hidden="true">Shimano</span><span aria-hidden="true">SRAM</span><span aria-hidden="true">Garmin</span><span aria-hidden="true">Wahoo</span><span aria-hidden="true">Continental</span><span aria-hidden="true">Maxxis</span><span aria-hidden="true">Schwalbe</span><span aria-hidden="true">Topeak</span><span aria-hidden="true">Lezyne</span><span aria-hidden="true">Abus</span></div>
+            <!-- Beneficios -->
+            <div class="bs-perks">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4">
+                    <div class="perk2"><i data-lucide="credit-card"></i><span>Paga con tarjeta o Nequi</span></div>
+                    <div class="perk2"><i data-lucide="file-text"></i><span>Factura en PDF</span></div>
+                    <div class="perk2"><i data-lucide="shopping-cart"></i><span>Tu carrito queda guardado</span></div>
+                    <div class="perk2"><i data-lucide="shield-check"></i><span>Retracto en 5 días</span></div>
+                </div>
             </div>
 
             <!-- Categorías -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-                <div class="mb-8" data-reveal>
-                    <p class="eyebrow">Compra por categoría</p>
-                    <h2 class="section-title">¿Qué necesitas hoy?</h2>
-                </div>
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-                    <button type="button" onclick="goCategoria('Bicicletas')" class="cat-card" data-reveal data-tilt style="--d:0ms;--g:#FF5500"><span class="cat-icon"><i data-lucide="bike"></i></span><span class="cat-name">Bicicletas</span><span class="cat-sub">Montaña, ruta, urbana y BMX</span><span class="cat-count" data-cat="Bicicletas"></span></button>
-                    <button type="button" onclick="goCategoria('Cascos')" class="cat-card" data-reveal data-tilt style="--d:80ms;--g:#00D1B2"><span class="cat-icon"><i data-lucide="hard-hat"></i></span><span class="cat-name">Cascos</span><span class="cat-sub">Ruta, MTB, integrales y urbanos</span><span class="cat-count" data-cat="Cascos"></span></button>
-                    <button type="button" onclick="goCategoria('Accesorios')" class="cat-card" data-reveal data-tilt style="--d:160ms;--g:#0EA5E9"><span class="cat-icon"><i data-lucide="flashlight"></i></span><span class="cat-name">Accesorios</span><span class="cat-sub">Luces, GPS, candados y más</span><span class="cat-count" data-cat="Accesorios"></span></button>
-                    <button type="button" onclick="goCategoria('Repuestos')" class="cat-card" data-reveal data-tilt style="--d:240ms;--g:#FF8A00"><span class="cat-icon"><i data-lucide="wrench"></i></span><span class="cat-name">Repuestos</span><span class="cat-sub">Llantas, frenos y transmisión</span><span class="cat-count" data-cat="Repuestos"></span></button>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+                <div class="sec-head"><h2 class="sec-title">Categorías</h2><button onclick="switchView('catalog')" class="sec-link">Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                    <button type="button" onclick="goCategoria('Bicicletas')" class="cat-tile"><span class="cat-img" data-catimg="Bicicletas"><i data-lucide="bike"></i></span><span class="cat-label">Bicicletas</span><span class="cat-count" data-cat="Bicicletas"></span></button>
+                    <button type="button" onclick="goCategoria('Cascos')" class="cat-tile"><span class="cat-img" data-catimg="Cascos"><i data-lucide="hard-hat"></i></span><span class="cat-label">Cascos</span><span class="cat-count" data-cat="Cascos"></span></button>
+                    <button type="button" onclick="goCategoria('Accesorios')" class="cat-tile"><span class="cat-img" data-catimg="Accesorios"><i data-lucide="flashlight"></i></span><span class="cat-label">Accesorios</span><span class="cat-count" data-cat="Accesorios"></span></button>
+                    <button type="button" onclick="goCategoria('Repuestos')" class="cat-tile"><span class="cat-img" data-catimg="Repuestos"><i data-lucide="wrench"></i></span><span class="cat-label">Repuestos</span><span class="cat-count" data-cat="Repuestos"></span></button>
                 </div>
             </div>
 
             <!-- Bicicletas destacadas -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4" data-reveal>
-                    <div>
-                        <p class="eyebrow">Lo más rodado</p>
-                        <h2 class="section-title">Bicicletas destacadas</h2>
-                    </div>
-                    <button onclick="switchView('catalog')" class="link-arrow text-brand-orange font-semibold text-sm flex items-center gap-1">Ver todo el catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="featured-bikes-grid"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+                <div class="sec-head"><h2 class="sec-title">Bicicletas destacadas</h2><button onclick="goCategoria('Bicicletas')" class="sec-link">Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" id="featured-bikes-grid"></div>
             </div>
 
             <!-- Repuestos y accesorios -->
-            <div class="band py-16 border-t border-b border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="mb-8" data-reveal>
-                        <p class="eyebrow eyebrow-teal">Equípate</p>
-                        <h2 class="section-title">Repuestos y accesorios</h2>
-                        <p class="text-gray-400 text-sm mt-1">Todo lo que necesitas para equipamiento y seguridad.</p>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5" id="accessories-grid"></div>
-                </div>
-            </div>
-
-            <!-- Beneficios (solo lo que la tienda hace de verdad) -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="perk" data-reveal style="--d:0ms"><i data-lucide="credit-card"></i><div><h3>Tarjeta o Nequi</h3><p>Pago simulado: los datos de pago no se guardan.</p></div></div>
-                <div class="perk" data-reveal style="--d:80ms"><i data-lucide="file-text"></i><div><h3>Factura en PDF</h3><p>Descárgala cuando quieras desde "Mis pedidos".</p></div></div>
-                <div class="perk" data-reveal style="--d:160ms"><i data-lucide="shopping-cart"></i><div><h3>Tu carrito te espera</h3><p>Queda guardado en tu cuenta.</p></div></div>
-                <div class="perk" data-reveal style="--d:240ms"><i data-lucide="shield-check"></i><div><h3>Retracto en 5 días</h3><p>Según el artículo 47 de la Ley 1480 de 2011.</p></div></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="sec-head"><h2 class="sec-title">Repuestos y accesorios</h2><button onclick="switchView('catalog')" class="sec-link">Ver catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5" id="accessories-grid"></div>
             </div>
         </section>
 
         <!-- VISTA 2: CATÁLOGO (HU 04) -->
         <section id="view-catalog" class="view-section hidden">
-            <div class="catalog-hero relative overflow-hidden border-b border-gray-800">
-                <div class="hero-bg" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="hero-grid"></span></div>
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <p class="eyebrow">Tienda</p>
-                        <h1 class="text-3xl md:text-5xl font-black tracking-tight">Catálogo de productos <span class="text-gray-500 font-normal text-xl md:text-2xl" id="catalog-count" aria-live="polite"></span></h1>
-                        <p class="text-gray-400 text-sm mt-2">Explora toda nuestra gama y filtra según tu necesidad.</p>
-                    </div>
-                    <div class="relative w-full md:w-96">
-                        <i data-lucide="search" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <label for="search-input" class="sr-only">Buscar producto por nombre</label>
-                        <input type="text" id="search-input" oninput="handleSearch()" placeholder="Buscar producto por nombre..." class="w-full pl-11 pr-4 py-3.5 bg-gray-900 border border-gray-700 rounded-2xl text-sm focus:outline-none focus:border-brand-orange text-white">
-                    </div>
+            <div class="bs-hero bs-hero-sm relative overflow-hidden">
+                <img class="bs-hero-img" src="https://images.unsplash.com/photo-1779114690396-a1115352c0cb?auto=format&fit=crop&w=2000&q=80" onerror="this.onerror=null;this.src=assetUrl('/uploads/productos/ejemplo-bicicleta.png')" alt="">
+                <div class="bs-hero-shade" aria-hidden="true"></div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+                    <h1 id="catalog-title">Productos</h1>
+                    <p id="catalog-sub">Explora toda nuestra gama y filtra según tu necesidad.</p>
                 </div>
             </div>
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div class="filter-bar flex flex-wrap items-center justify-between gap-4 mb-8 bg-gray-900 p-4 rounded-2xl border border-gray-800">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-orange hidden sm:block"></i>
-                        <label for="filter-category" class="sr-only">Categoría</label>
-                        <select id="filter-category" onchange="applyFilters()" class="bg-gray-800 border border-gray-700 text-white text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-orange">
-                            <option value="">Categoría (Todas)</option>
-                        </select>
-                        <label for="filter-price" class="sr-only">Precio</label>
-                        <select id="filter-price" onchange="applyFilters()" class="bg-gray-800 border border-gray-700 text-white text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-orange">
-                            <option value="">Precio (Todos)</option>
-                            <option value="0-200000">Hasta $200.000</option>
-                            <option value="200000-1000000">$200.000 - $1.000.000</option>
-                            <option value="1000000-">Más de $1.000.000</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label for="filter-sort" class="text-xs text-gray-400">Ordenar por:</label>
-                        <select id="filter-sort" onchange="applyFilters()" class="bg-gray-800 border border-gray-700 text-white text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-orange">
-                            <option value="">Nombre (A-Z)</option>
-                            <option value="precio_asc">Precio: Menor a Mayor</option>
-                            <option value="precio_desc">Precio: Mayor a Menor</option>
-                        </select>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <nav class="crumbs" aria-label="Ruta de navegación"><button onclick="switchView('home')">Inicio</button><span>›</span><button onclick="resetCatalog()">Productos</button><span id="crumb-cat"></span></nav>
+
+                <div class="lg:hidden mb-4"><button type="button" id="filtros-btn" onclick="toggleFiltros()" class="f-toggle w-full justify-center" aria-expanded="false" aria-controls="filtros"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Filtros</button></div>
+                <div class="cat-layout">
+                    <!-- Filtros laterales -->
+                    <aside id="filtros" class="filtros" aria-label="Filtros">
+                        <div class="f-block">
+                            <label for="search-input" class="f-title">Buscar</label>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" id="search-input" oninput="handleSearch()" placeholder="Nombre del producto..." class="f-input">
+                            </div>
+                        </div>
+                        <fieldset class="f-block">
+                            <legend class="f-title">Categoría</legend>
+                            <div id="f-cats" class="f-list"></div>
+                            <label for="filter-category" class="sr-only">Categoría</label>
+                            <select id="filter-category" onchange="applyFilters()" class="sr-only" tabindex="-1" aria-hidden="true">
+                                <option value="">Categoría (Todas)</option>
+                            </select>
+                        </fieldset>
+                        <fieldset class="f-block">
+                            <legend class="f-title">Precio</legend>
+                            <div id="f-precios" class="f-list"></div>
+                            <label for="filter-price" class="sr-only">Precio</label>
+                            <select id="filter-price" onchange="applyFilters()" class="sr-only" tabindex="-1" aria-hidden="true">
+                                <option value="">Precio (Todos)</option>
+                                <option value="0-200000">Hasta $200.000</option>
+                                <option value="200000-1000000">$200.000 - $1.000.000</option>
+                                <option value="1000000-">Más de $1.000.000</option>
+                            </select>
+                        </fieldset>
+                        <button type="button" onclick="resetCatalog()" class="f-clear">Limpiar filtros</button>
+                    </aside>
+
+                    <div class="min-w-0">
+                        <div class="cat-toolbar">
+                            <p class="cat-total">Productos <span id="catalog-count" aria-live="polite"></span></p>
+                            <div class="flex items-center gap-2 ml-auto">
+                                <label for="filter-sort" class="text-xs text-gray-400 hidden sm:block">Ordenar por:</label>
+                                <select id="filter-sort" onchange="applyFilters()" class="f-select">
+                                    <option value="">Nombre (A-Z)</option>
+                                    <option value="precio_asc">Precio: Menor a Mayor</option>
+                                    <option value="precio_desc">Precio: Mayor a Menor</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5" id="catalog-products-grid"></div>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="catalog-products-grid"></div>
             </div>
         </section>
 
@@ -302,30 +304,34 @@
     </main>
 
     <!-- MODAL DETALLE DE PRODUCTO -->
-    <div id="product-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-gray-900 border border-gray-800 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar relative p-6 md:p-8">
-            <button onclick="closeProductModal()" aria-label="Cerrar" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-white bg-gray-800 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
-            <div class="grid md:grid-cols-2 gap-8 items-start" id="modal-content"></div>
+    <div id="product-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="pm-box max-w-5xl w-full max-h-[92vh] overflow-y-auto custom-scrollbar relative p-5 md:p-8">
+            <button onclick="closeProductModal()" aria-label="Cerrar" class="pm-close absolute top-3 right-3 p-2 rounded-full z-10"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="grid md:grid-cols-2 gap-6 md:gap-10 items-start" id="modal-content"></div>
         </div>
     </div>
 
     <!-- CARRITO LATERAL (HU 05) -->
     <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="toggleCartDrawer(false)"></div>
-        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
-            <div class="w-screen max-w-md bg-gray-900 border-l border-gray-800 flex flex-col justify-between">
-                <div class="p-6 border-b border-gray-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-brand-orange"></i><h2 class="text-lg font-bold text-white">Tu Carrito</h2></div>
-                    <button onclick="toggleCartDrawer(false)" aria-label="Cerrar carrito" class="p-2 text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCartDrawer(false)"></div>
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+            <div class="cd-panel w-screen max-w-md flex flex-col justify-between">
+                <div class="px-5 py-4 cd-head flex items-center justify-between">
+                    <h2 class="text-lg font-bold">Carrito de compras</h2>
+                    <button onclick="toggleCartDrawer(false)" class="cd-keep text-xs font-semibold flex items-center gap-1">Seguir comprando <i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
-                <div class="p-6 flex-grow overflow-y-auto space-y-4 custom-scrollbar" id="cart-items-container"></div>
-                <div class="p-6 border-t border-gray-800 space-y-4 bg-gray-950">
+                <div class="p-5 flex-grow overflow-y-auto space-y-3 custom-scrollbar" id="cart-items-container"></div>
+                <div class="p-5 cd-foot space-y-3">
+                    <p class="text-sm font-bold">Resumen del pedido</p>
+                    <div class="flex justify-between text-sm text-gray-400"><span>Productos</span><span id="cart-count-sum">0</span></div>
+                    <div class="flex justify-between text-sm text-gray-400"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
                     <p id="cart-note" class="text-[11px] text-gray-400"></p>
-                    <div class="flex justify-between text-base font-bold text-white">
+                    <div class="flex justify-between items-center text-base font-bold pt-2 cd-total">
                         <span>Total</span>
-                        <span id="cart-total" class="text-xl text-brand-orange">$0</span>
+                        <span id="cart-total" class="text-xl">$0</span>
                     </div>
-                    <button onclick="checkoutCart()" class="w-full py-3.5 bg-brand-orange hover:bg-brand-orangeHover text-white font-bold rounded-xl transition text-sm uppercase tracking-wider shadow-lg shadow-brand-orange/20">Finalizar Compra</button>
+                    <button onclick="checkoutCart()" class="btn-primary w-full justify-center">Finalizar compra <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                    <p class="text-[11px] text-gray-400 text-center flex items-center justify-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> Pago simulado: los datos de pago no se guardan</p>
                 </div>
             </div>
         </div>
@@ -346,29 +352,29 @@
 
 
     <!-- FOOTER -->
-    <footer class="bg-black border-t border-gray-800 py-12 mt-16 text-gray-400 text-sm">
+    <footer class="bs-footer py-12 mt-16 text-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
             <div class="space-y-3">
                 <!-- Emblema Redondo en Footer -->
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden ring-2 ring-brand-orange/60 shadow-md">
+                    <div class="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden ring-2 ring-[#8CC63F]/60 shadow-md">
                         <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <circle cx="60" cy="60" r="59" fill="#0F172A"/>
-                            <circle cx="60" cy="60" r="53" fill="none" stroke="#00D1B2" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 4"/>
-                            <circle cx="38" cy="76" r="14.5" fill="none" stroke="#00D1B2" stroke-width="4.5"/>
-                            <circle cx="83" cy="76" r="14.5" fill="none" stroke="#00D1B2" stroke-width="4.5"/>
-                            <path d="M19 52 H26 L31 69 H47 L51 56 H28" fill="none" stroke="#FF5500" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="60" cy="60" r="59" fill="#0E1A24"/>
+                            <circle cx="60" cy="60" r="53" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+                            <circle cx="38" cy="76" r="14.5" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+                            <circle cx="83" cy="76" r="14.5" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+                            <path d="M19 52 H26 L31 69 H47 L51 56 H28" fill="none" stroke="#7AB32E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
                             <path d="M38 76 L51 54 H71 L58 76 Z" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linejoin="round"/>
                             <path d="M71 54 L83 76" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
-                            <path d="M63 73 L93 38 M82 37 H94 V49" fill="none" stroke="#FF5500" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M63 73 L93 38 M82 37 H94 V49" fill="none" stroke="#7AB32E" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div class="flex flex-col">
                         <div class="flex items-center leading-none">
                             <span class="text-lg font-black text-white">BIKE</span>
-                            <span class="text-lg font-light text-brand-orange ml-1">STORE</span>
+                            <span class="text-lg font-light text-[#8CC63F] ml-1">STORE</span>
                         </div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.24em] text-brand-teal mt-0.5">TIENDA ONLINE</span>
+                        <span class="text-[9px] font-bold uppercase tracking-[0.24em] logo-sub mt-0.5">TIENDA ONLINE</span>
                     </div>
                 </div>
                 <p class="text-xs leading-relaxed text-gray-500">Tienda especializada en ciclismo de alta gama. Pasión por la ruta y el mountain bike.</p>
@@ -383,14 +389,14 @@
             <div>
                 <h4 class="font-bold text-white mb-3">Contacto</h4>
                 <ul class="space-y-2 text-xs">
-                    <li>📍 Av. Principal #123, Ciudad</li>
-                    <li>📞 +57 300 000 0000</li>
-                    <li>✉️ contacto@bikestore.com</li>
+                    <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> Av. Principal #123, Ciudad</li>
+                    <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> +57 300 000 0000</li>
+                    <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> contacto@bikestore.com</li>
                 </ul>
             </div>
             <div>
                 <h4 class="font-bold text-white mb-3">Horario de atención</h4>
-                <p class="text-xs text-gray-500">Lunes a Sábado: 8:00 AM - 6:00 PM<br>Domingos: Salidas de Ruta 🚴‍♂️</p>
+                <p class="text-xs text-gray-500">Lunes a Sábado: 8:00 AM - 6:00 PM<br>Domingos: Salidas de Ruta</p>
             </div>
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-gray-900 text-center text-xs text-gray-600">
@@ -408,8 +414,6 @@
     <script src="js/legal.js"></script>
     <script src="js/tienda.js"></script>
     <script src="js/admin.js"></script>
-    <!-- Three.js para el modelo 3D de la bicicleta (versión fija) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="js/diseno.js"></script>
 </body>
 </html>

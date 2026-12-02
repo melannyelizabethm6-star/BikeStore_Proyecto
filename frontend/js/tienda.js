@@ -54,7 +54,8 @@ function focusSearch() { switchView('catalog'); setTimeout(() => $('search-input
 const stockTxt = (n) => (n <= 0 ? 'Sin unidades disponibles' : n + (n === 1 ? ' unidad disponible' : ' unidades disponibles'));
 function card(p) {
   const s = p.cantidad_stock, o = s <= 0, l = !o && s <= LOW;
-  return `<div class="product-card bg-brand-cardDark border border-gray-800 rounded-2xl overflow-hidden flex flex-col justify-between"><div><div class="pc-media relative h-44 bg-gray-950 overflow-hidden"><img loading="lazy" src="${esc(assetUrl(p.imagen_url))}" alt="${esc(p.nombre_producto)}" class="pc-img w-full h-full object-cover ${o ? 'opacity-40' : ''}"><span class="pc-shine" aria-hidden="true"></span><span class="absolute top-3 left-3 text-[10px] font-bold px-2 py-1 rounded-md ${o ? 'bg-red-600 text-white' : l ? 'bg-yellow-500 text-black' : 'bg-brand-teal text-black'}">${o ? 'Agotado' : l ? 'Quedan ' + s : 'Disponible'}</span></div><div class="p-4"><span class="text-[10px] text-brand-orange font-bold uppercase">${esc(p.nombre_categoria)}</span><h3 class="pc-title font-bold text-sm mt-1 line-clamp-2 min-h-[2.5rem]">${esc(p.nombre_producto)}</h3><p class="text-xs text-gray-400 mt-1 line-clamp-3 min-h-[3.75rem]">${esc(p.descripcion_producto)}</p><div class="text-lg font-black mt-2">${money(p.precio_producto)}</div><p class="text-[11px] font-semibold mt-1 ${o ? 'text-red-400' : l ? 'text-yellow-400' : 'text-gray-400'}">${stockTxt(s)}</p></div></div><div class="p-4 pt-0 flex gap-2"><button onclick="openProductModal(${p.id_producto})" class="flex-1 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-xs font-semibold">Detalles</button><button ${o ? 'disabled' : ''} onclick="addToCart(${p.id_producto},1,this)" class="flex-1 py-2 bg-brand-teal hover:bg-brand-tealHover text-black font-bold rounded-xl text-xs disabled:opacity-40 disabled:cursor-not-allowed">Agregar</button></div></div>`;
+  const n = esc(p.nombre_producto), id = p.id_producto;
+  return `<article class="product-card pc2"><button type="button" class="pc-media" onclick="openProductModal(${id})" aria-label="Ver detalles de ${n}"><img loading="lazy" src="${esc(assetUrl(p.imagen_url, p.nombre_categoria))}" alt="${n}" class="pc-img ${o ? 'opacity-40' : ''}"><span class="pc-shine" aria-hidden="true"></span><span class="pc-badge ${o ? 'out' : l ? 'low' : 'ok'}">${o ? 'Agotado' : l ? 'Quedan ' + s : 'Disponible'}</span></button><div class="pc-body"><span class="pc-cat">${esc(p.nombre_categoria)}</span><h3 class="pc-title line-clamp-2"><button type="button" onclick="openProductModal(${id})">${n}</button></h3><div class="pc-price">${money(p.precio_producto)}</div><p class="pc-stock ${o ? 'out' : l ? 'low' : ''}">${stockTxt(s)}</p><div class="pc-actions"><button ${o ? 'disabled' : ''} onclick="addToCart(${id},1,this)" class="btn-primary btn-sm">Agregar al carrito</button><button type="button" onclick="openProductModal(${id})" class="pc-more">Ver detalles</button></div></div></article>`;
 }
 const vacioHtml = (txt, boton = '') => `<div class="col-span-full py-12 text-center"><p class="text-gray-300 font-semibold">${txt}</p>${boton}</div>`;
 
@@ -126,18 +127,22 @@ async function openProductModal(id) {
   try {
     const { producto: p } = await api('/catalogo/' + id, { auth: false });
     const s = p.cantidad_stock, o = s <= 0, low = !o && s <= LOW;
-    c.innerHTML = `<div><img src="${esc(assetUrl(p.imagen_url))}" alt="${esc(p.nombre_producto)}" class="w-full aspect-[4/3] object-cover rounded-2xl bg-gray-950 border border-gray-800 ${o ? 'opacity-50' : ''}"></div>
+    c.innerHTML = `<div><img src="${esc(assetUrl(p.imagen_url, p.nombre_categoria))}" alt="${esc(p.nombre_producto)}" class="pm-img ${o ? 'opacity-50' : ''}"></div>
       <div class="space-y-4">
-        <div><span class="text-xs font-bold text-brand-orange">${esc(p.nombre_categoria)}</span><h2 id="pm-title" class="text-2xl font-black mt-1">${esc(p.nombre_producto)}</h2></div>
-        <div class="text-3xl font-black">${money(p.precio_producto)} COP</div>
-        <p class="inline-block text-xs font-bold px-3 py-1 rounded-md ${o ? 'bg-red-600 text-white' : low ? 'bg-yellow-500 text-black' : 'bg-brand-teal text-black'}">${o ? 'Agotado' : low ? 'Disponible · quedan ' + s : 'Disponible'}</p>
+        <p class="text-xs text-gray-400">Inicio › ${esc(p.nombre_categoria)} › ${esc(p.nombre_producto)}</p>
+        <h2 id="pm-title" class="pm-title">${esc(p.nombre_producto)}</h2>
+        <div class="pm-price">${money(p.precio_producto)} <span class="text-sm font-semibold text-gray-400">COP</span></div>
+        <p class="pc-badge ${o ? 'out' : low ? 'low' : 'ok'}" style="position:static;display:inline-block">${o ? 'Agotado' : low ? 'Disponible · quedan ' + s : 'Disponible'}</p>
         <p class="text-xs text-gray-400">Cantidad disponible: <strong>${s}</strong> ${s === 1 ? 'unidad' : 'unidades'}</p>
-        <p class="text-sm text-gray-300 leading-relaxed">${esc(p.descripcion_producto)}</p>
-        ${o ? `<button disabled aria-disabled="true" class="w-full py-3 bg-brand-teal text-black font-extrabold rounded-xl text-sm opacity-40">Agregar al carrito</button><p class="text-xs text-gray-400">Este producto está agotado.</p>`
-        : `<div><label class="block text-xs font-semibold text-gray-300 mb-1" for="d-qty">Cantidad</label><input id="d-qty" type="number" min="1" max="${s}" value="1" inputmode="numeric" class="w-28 bg-gray-950 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white"><p id="d-qty-err" class="field-err" aria-live="polite"></p></div>
-        <button onclick="addDetail(${p.id_producto},this)" class="w-full py-3 bg-brand-teal hover:bg-brand-tealHover text-black font-extrabold rounded-xl text-sm">Agregar al carrito</button>`}
-        <button onclick="closeProductModal()" class="w-full py-3 border border-gray-700 hover:bg-gray-800 rounded-xl font-bold text-sm">Volver al catálogo</button>
+        <p class="text-sm leading-relaxed text-gray-400">${esc(p.descripcion_producto)}</p>
+        ${o ? `<button disabled aria-disabled="true" class="btn-primary w-full justify-center">Agregar al carrito</button><p class="text-xs text-gray-400">Este producto está agotado.</p>`
+        : `<div><label class="block text-xs font-semibold text-gray-400 mb-1" for="d-qty">Cantidad</label>
+        <div class="flex flex-wrap items-center gap-3"><div class="qty"><button type="button" onclick="pasoCantidad(-1)" aria-label="Disminuir cantidad">−</button><input id="d-qty" type="number" min="1" max="${s}" value="1" inputmode="numeric"><button type="button" onclick="pasoCantidad(1)" aria-label="Aumentar cantidad">+</button></div>
+        <button onclick="addDetail(${p.id_producto},this)" class="btn-primary flex-1 justify-center">Agregar al carrito</button></div><p id="d-qty-err" class="field-err" aria-live="polite"></p></div>`}
+        <div class="pm-perks"><span><i data-lucide="credit-card"></i> Tarjeta o Nequi</span><span><i data-lucide="file-text"></i> Factura en PDF</span><span><i data-lucide="shield-check"></i> Retracto en 5 días</span></div>
+        <button onclick="closeProductModal()" class="pc-more">← Volver al catálogo</button>
       </div>`;
+    refreshIcons();
   } catch (e) {
     c.innerHTML = `<div class="md:col-span-2 text-center py-10"><h2 id="pm-title" class="text-xl font-black">${esc(e.message)}</h2><button onclick="closeProductModal()" class="mt-5 px-6 py-3 bg-brand-orange rounded-xl font-bold text-sm">Volver al catálogo</button></div>`;
   }
@@ -229,9 +234,10 @@ async function removeItem(id) {
 function updateCartUI() {
   $('cart-badge').textContent = cart.items.reduce((s, i) => s + i.cantidad, 0);
   $('cart-note').textContent = !usuario() && cart.items.length ? 'Inicie sesión para finalizar la compra: su carrito se conservará.' : '';
-  $('cart-items-container').innerHTML = cart.items.length ? cart.items.map((i) => `<div class="flex gap-3 bg-gray-950 p-3 rounded-xl border border-gray-800"><img src="${esc(assetUrl(i.imagen_url))}" alt="" class="w-14 h-14 object-cover rounded-lg"><div class="flex-1 min-w-0"><div class="flex justify-between gap-2"><h4 class="font-bold text-xs">${esc(i.nombre_producto)}</h4><button onclick="removeItem(${i.id_producto})" aria-label="Quitar ${esc(i.nombre_producto)}" class="text-gray-500 hover:text-red-400 text-xs">✕</button></div><div class="text-xs text-gray-400">${money(i.precio_unitario)} c/u · ${i.stock_disponible} disp.${i.estado_producto && i.estado_producto !== 'Activo' ? ' · <span class="text-red-400 font-bold">ya no disponible</span>' : ''}</div><div class="flex items-center justify-between mt-2"><div class="flex items-center gap-2"><button onclick="updateCartQty(${i.id_producto},-1)" aria-label="Disminuir cantidad" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded">−</button><span class="text-xs font-bold w-5 text-center">${i.cantidad}</span><button onclick="updateCartQty(${i.id_producto},1)" aria-label="Aumentar cantidad" class="w-7 h-7 bg-gray-800 hover:bg-gray-700 rounded">+</button></div><span class="text-sm font-bold text-brand-orange">${money(i.subtotal)}</span></div></div></div>`).join('')
+  if ($('cart-count-sum')) $('cart-count-sum').textContent = cart.items.reduce((s, i) => s + i.cantidad, 0);
+  $('cart-items-container').innerHTML = cart.items.length ? cart.items.map((i) => `<div class="ci"><img src="${esc(assetUrl(i.imagen_url, catDe[i.id_producto]))}" alt=""><div class="flex-1 min-w-0"><div class="flex justify-between gap-2"><h4>${esc(i.nombre_producto)}</h4><button onclick="removeItem(${i.id_producto})" aria-label="Quitar ${esc(i.nombre_producto)}" class="ci-del"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div><div class="text-xs text-gray-400">${money(i.precio_unitario)} c/u · ${i.stock_disponible} disp.${i.estado_producto && i.estado_producto !== 'Activo' ? ' · <span class="text-red-400 font-bold">ya no disponible</span>' : ''}</div><div class="flex items-center justify-between mt-2"><div class="qty"><button onclick="updateCartQty(${i.id_producto},-1)" aria-label="Disminuir cantidad">−</button><span>${i.cantidad}</span><button onclick="updateCartQty(${i.id_producto},1)" aria-label="Aumentar cantidad">+</button></div><span class="text-sm font-bold">${money(i.subtotal)}</span></div></div></div>`).join('')
     : `<div class="text-center py-12"><p class="text-gray-300 font-semibold">${esAdmin() ? 'Las cuentas de administrador no tienen carrito' : 'Tu carrito está vacío'}</p><button onclick="toggleCartDrawer(false);switchView('catalog')" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Volver al catálogo</button></div>`;
-  $('cart-total').textContent = money(cart.total);
+  $('cart-total').textContent = money(cart.total); if ($('cart-subtotal')) $('cart-subtotal').textContent = money(cart.total);
 }
 
 let cartFocus = null;
@@ -258,7 +264,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function updateNav() {
   const u = usuario();
-  $('user-btn').textContent = u ? '👤 ' + u.nombre_usuario.split(' ')[0] : 'Ingresar';
+  $('user-btn').textContent = u ? u.nombre_usuario.split(' ')[0] : 'Ingresar';
   document.querySelectorAll('.admin-link').forEach((b) => b.classList.toggle('hidden', !esAdmin()));
   document.querySelectorAll('.cliente-link').forEach((b) => b.classList.toggle('hidden', !esCliente()));
 }
