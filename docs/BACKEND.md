@@ -9,7 +9,7 @@ PORT=3000 · DB_HOST/PORT/USER/PASSWORD/NAME(bikestore) · JWT_SECRET · JWT_EXP
 `env.js` tiene valores por defecto para todo; `DB_PASSWORD` vacío por defecto.
 
 ## Base de datos (`sql/bikestore_completo.sql`)
-Recrea la BD (DROP/CREATE), 9 tablas con CHECK y FK, e inserta 5 preguntas de seguridad y 2 métodos de pago (Tarjeta de crédito o débito, Nequi). Datos incluidos en el mismo archivo: 4 categorías (Bicicletas, Cascos, Accesorios, Repuestos) y 6 productos (stocks 8,3,25,4,0,12) con imágenes `uploads/productos/ejemplo-*.png`.
+Recrea la BD (DROP/CREATE), 9 tablas con CHECK y FK, e inserta 5 preguntas de seguridad y 2 métodos de pago (Tarjeta de crédito o débito, Nequi). Datos incluidos en el mismo archivo: 4 categorías (Bicicletas, Cascos, Accesorios, Repuestos) 80 productos reales (20 por categoría; los 6 primeros con stocks 8,3,25,4,0,12 que usa `tests/api-smoke.js`), con imágenes `uploads/productos/ejemplo-*.png`, y 100 clientes con carrito activo.
 Tipos exactos del diccionario: p. ej. `precio_producto DECIMAL(10,2)`, `total_carrito DECIMAL(12,2)`, `estado_* VARCHAR(10)` con CHECK Activo/Inactivo, `rol_usuario` Cliente/Administrador, `estado_pedido` solo 'Pagado', `estado_pago` solo 'Aprobado', `intentos_fallidos` 0..3.
 
 ## Convenciones de respuesta

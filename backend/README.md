@@ -49,7 +49,7 @@ backend/
 
 ### Paso 1: crear la base de datos
 
-Todo está en un solo archivo: `sql/bikestore_completo.sql`. Ese archivo crea la base de datos con sus 9 tablas y la deja llena con todo: las preguntas personales, los métodos de pago, las categorías, 900 productos y 100 clientes con su carrito.
+Todo está en un solo archivo: `sql/bikestore_completo.sql`. Ese archivo crea la base de datos con sus 9 tablas y la deja llena con todo: las preguntas personales, los métodos de pago, las 4 categorías, 80 productos y 100 clientes con su carrito.
 
 En Workbench: File, Open SQL Script, se escoge `bikestore_completo.sql` y se ejecuta todo con el rayo.
 
@@ -70,7 +70,9 @@ Ojo: este archivo borra la base `bikestore` y la vuelve a crear. También funcio
 Datos que quedan para probar:
 
 - Clientes desde `cliente001@bikestore.test` hasta `cliente100@bikestore.test`. Todos tienen la contraseña `Cliente123*` y la respuesta `bikestore`. Uno de cada 10 está inactivo.
-- 900 productos: 600 bicicletas, 120 repuestos, 90 cascos y 90 accesorios. Las fotos ya están en `uploads/productos/`.
+- 80 productos que existen de verdad, 20 por categoría: bicicletas (Specialized, Trek, Giant, Scott, Cannondale, GW, Brompton, Mongoose y GT), cascos (Giro, Bell, Specialized, Fox, POC, Kask, Lazer y Abus), accesorios (luces, GPS, bombas, herramientas, candados y más) y repuestos (llantas, cadenas, cassettes, frenos, desviadores y más).
+- En las bicicletas el tipo va al inicio de la descripción, por ejemplo "Tipo: Montaña (MTB)", "Tipo: Ruta", "Tipo: Urbana" o "Tipo: BMX". Así se ve en el detalle del producto sin cambiar las categorías.
+- Por ahora todos los productos usan las imágenes de ejemplo (`ejemplo-*.png`). Se cambian desde Administración, Productos, Editar.
 - El único administrador es el que se crea con el `.env` (paso 3).
 
 ### Paso 2: configurar el .env
