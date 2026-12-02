@@ -23,8 +23,10 @@ frontend/                     # la tienda web (se abre en http://localhost:3000)
 └── js/
     ├── api.js                # se conecta con la API (fetch + token)
     ├── ui.js                 # ventanas, formularios, avisos y tema
+    ├── legal.js              # términos y condiciones y política de datos (habeas data)
     ├── tienda.js             # catálogo, carrito, cuenta, pago, pedidos y factura
-    └── admin.js              # tablero, informes, productos, categorías y usuarios
+    ├── admin.js              # tablero, informes, productos, categorías y usuarios
+    └── diseno.js             # bici 3D de la portada (Three.js), animaciones y botones subir/bajar
 sql/                          # está afuera de backend/
 └── bikestore_completo.sql    # crea la base de datos y la llena con todos los datos
 backend/
