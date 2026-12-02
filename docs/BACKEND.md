@@ -8,8 +8,8 @@ Scripts: `dev` (nodemon server.js), `start`, `test:api` (node tests/api-smoke.js
 PORT=3000 · DB_HOST/PORT/USER/PASSWORD/NAME(bikestore) · JWT_SECRET · JWT_EXPIRES_IN=8h · BCRYPT_ROUNDS=10 · ADMIN_NOMBRE/EMAIL/PASSWORD/RESPUESTA · STOCK_BAJO_UMBRAL=5 · MAX_IMAGE_MB=5.
 `env.js` tiene valores por defecto para todo; `DB_PASSWORD` vacío por defecto.
 
-## Base de datos (`sql/bikestore.sql`)
-Recrea la BD (DROP/CREATE), 9 tablas con CHECK y FK, e inserta 5 preguntas de seguridad y 2 métodos de pago (Tarjeta de crédito o débito, Nequi). `datos_prueba.sql`: 4 categorías (Bicicletas, Cascos, Accesorios, Repuestos) y 6 productos (stocks 8,3,25,4,0,12) con imágenes `uploads/productos/ejemplo-*.png`.
+## Base de datos (`sql/bikestore_completo.sql`)
+Recrea la BD (DROP/CREATE), 9 tablas con CHECK y FK, e inserta 5 preguntas de seguridad y 2 métodos de pago (Tarjeta de crédito o débito, Nequi). Datos incluidos en el mismo archivo: 4 categorías (Bicicletas, Cascos, Accesorios, Repuestos) y 6 productos (stocks 8,3,25,4,0,12) con imágenes `uploads/productos/ejemplo-*.png`.
 Tipos exactos del diccionario: p. ej. `precio_producto DECIMAL(10,2)`, `total_carrito DECIMAL(12,2)`, `estado_* VARCHAR(10)` con CHECK Activo/Inactivo, `rol_usuario` Cliente/Administrador, `estado_pedido` solo 'Pagado', `estado_pago` solo 'Aprobado', `intentos_fallidos` 0..3.
 
 ## Convenciones de respuesta
@@ -50,8 +50,7 @@ Tipos exactos del diccionario: p. ej. `precio_producto DECIMAL(10,2)`, `total_ca
 
 ## Cómo verificar rápido
 ```
-mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore.sql
-mysql -u root -p --default-character-set=utf8mb4 < sql/datos_prueba.sql
+mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore_completo.sql
 cp .env.example .env   # poner DB_PASSWORD
 npm i && npm run dev
 npm run test:api       # otra terminal

@@ -9,14 +9,14 @@ async function main() {
   } catch (error) {
     console.error('\n[ERROR] No se pudo conectar a MySQL:', error.message);
     console.error('Revise DB_HOST, DB_USER, DB_PASSWORD y DB_NAME en el archivo .env');
-    console.error('y que haya ejecutado sql/bikestore.sql (ver README).\n');
+    console.error('y que haya ejecutado sql/bikestore_completo.sql (ver README).\n');
     process.exit(1);
   }
   try {
     await seedAdmin();
   } catch (error) {
     console.error('\n[ERROR] No se pudo crear el administrador inicial:', error.message);
-    console.error('¿Ejecutó sql/bikestore.sql para crear las tablas?\n');
+    console.error('¿Ejecutó sql/bikestore_completo.sql para crear las tablas?\n');
     process.exit(1);
   }
   app.listen(env.port, () => {

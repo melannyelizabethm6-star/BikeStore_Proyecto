@@ -1,6 +1,6 @@
 -- =====================================================================
 -- BIKE STORE - Base de datos COMPLETA y poblada (un solo archivo)
--- = bikestore.sql + datos_prueba.sql + datos_masivos.sql (lo genera scripts/generar-datos-masivos.js; no editar a mano)
+-- Trae el esquema, los datos de prueba y los datos masivos (900 productos y 100 clientes).
 -- ATENCIÓN: borra y vuelve a crear la base de datos bikestore.
 -- Workbench: abrir y ejecutar todo con el rayo. Consola: mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore_completo.sql
 -- =====================================================================
@@ -8,7 +8,6 @@
 -- BIKE STORE - Base de datos BD_bikestore (MySQL 8)
 -- Sigue el ER, el MER y el Diccionario de Datos del equipo.
 -- 9 tablas, 8 relaciones, SIN ciclos cerrados.
--- Ejecutar completo: mysql -u root -p < sql/bikestore.sql
 -- =====================================================================
 SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS bikestore;

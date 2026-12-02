@@ -8,7 +8,7 @@ async function seedAdmin() {
   const [{ total }] = await query("SELECT COUNT(*) AS total FROM usuario WHERE rol_usuario = 'Administrador'");
   if (total > 0) return;
   const [pregunta] = await query('SELECT id_pregunta FROM pregunta_seguridad ORDER BY id_pregunta LIMIT 1');
-  if (!pregunta) throw new Error('No hay preguntas de seguridad (ejecute sql/bikestore.sql)');
+  if (!pregunta) throw new Error('No hay preguntas de seguridad (ejecute sql/bikestore_completo.sql)');
   const hash = await bcrypt.hash(env.admin.password, env.bcryptRounds);
   const hashRta = await bcrypt.hash(normalizarRespuesta(env.admin.respuesta), env.bcryptRounds);
   await query(

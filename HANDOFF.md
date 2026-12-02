@@ -65,7 +65,7 @@ HANDOFF.md  CLAUDE.md
 docs/ARQUITECTURA.md  docs/BACKEND.md
 backend/                  # código real, sin node_modules ni .env
   server.js  package.json  package-lock.json  .env.example  README.md
-  sql/bikestore.sql  sql/datos_prueba.sql
+  ../sql/bikestore_completo.sql   # único SQL: esquema + datos de prueba + datos masivos
   src/app.js
   src/config/{env,db}.js
   src/routes/{index,auth,catalogo,carrito,pedido,admin}.routes.js
@@ -122,7 +122,7 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 
 ## 10. Instrucciones para Claude Code
 - Responder en **español**, conciso. Entregar archivos completos y funcionales.
-- Antes de tocar nada: leer este archivo, `docs/BACKEND.md`, `backend/README.md` y `backend/sql/bikestore.sql`.
+- Antes de tocar nada: leer este archivo, `docs/BACKEND.md`, `backend/README.md` y `sql/bikestore_completo.sql`.
 - No cambiar el esquema ni las decisiones de la sección 7 sin preguntar. No agregar tablas, campos ni funcionalidades no acordadas ("no crees ni supongas nada"). Separar siempre **implementado** de **propuesto**.
 - Cualquier cambio a la BD debe seguir coincidiendo con ER/MER/diccionario y **no crear ciclos cerrados**.
 - Mantener bcrypt, la estructura de carpetas del laboratorio, las respuestas `{ok,message,...}` y los códigos HTTP actuales.
@@ -168,3 +168,4 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 ## 17. Actualización 2026-12-01 – Diccionario (pedido del usuario)
 - `referencias/Ev_Diccionario…docx`: correo de Gaby en lugar del marcador; nombre de la BD `bikestore` (antes `BD_bikestore`, igual que crea el SQL); filas de `pago_simulado` en el orden del SQL. Verificado por script: 9 tablas, nombres, orden, tipos, longitudes y nulos coinciden con `sql/bikestore.sql`.
 - El diccionario ya no se versiona (está en .gitignore): se entrega solo en Taiga. ER y MER se dejan como están por decisión del usuario (no tocar). En Taiga el diccionario (PDF del 19-nov) está desactualizado; falta subir el corregido.
+- **2026-12-02:** en `sql/` solo queda `bikestore_completo.sql` (se borraron `bikestore.sql`, `datos_prueba.sql` y `datos_masivos.sql` a pedido del usuario). También se retiró `backend/scripts/generar-datos-masivos.js`, que armaba el completo a partir de esos tres archivos. `backend/README.md` reescrito en lenguaje más sencillo.

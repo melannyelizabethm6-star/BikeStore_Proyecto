@@ -1,210 +1,236 @@
-# Bike Store – Backend (API REST, Node.js + Express + MySQL) + Frontend
+# Bike Store - Backend y Frontend
 
-API REST + tienda web (HTML + JavaScript, carpeta `../frontend`, servida por este mismo servidor en `http://localhost:3000`). Cubre los RF de Bike Store según las HU 01–23. La base de datos sigue el **ER, el MER y el Diccionario de Datos** del equipo (9 tablas, 8 relaciones, **sin ciclos cerrados**). Contraseñas y respuesta personal protegidas con **bcrypt**; sesiones con **JWT**.
+Este es el proyecto Bike Store, una tienda de bicicletas que hicimos para el SENA (ADSO).
+El backend es una API hecha con Node.js, Express y MySQL. El frontend son páginas en HTML y JavaScript que están en la carpeta `../frontend` y se abren desde el mismo servidor en `http://localhost:3000`.
 
-**Equipo:** Melanny Elizabeth Martinez Delgado, Jose Luis Caicedo Vergara, Gaby Alejandra Gamboa.
+La base de datos la hicimos siguiendo nuestro ER, MER y diccionario de datos (9 tablas y 8 relaciones, sin ciclos cerrados). Las contraseñas y la respuesta de la pregunta personal se guardan cifradas con bcrypt y para las sesiones usamos JWT.
 
-## 1. Requisitos
-- Node.js 18 o superior (probado con Node 22 y Node 24)
-- MySQL 8 o superior (probado con MySQL 8 y 9.7; Workbench o consola)
-- Navegador actualizado (el frontend carga Tailwind, Inter y Lucide desde internet)
-- VS Code con la extensión **Ramcrack Request** (para las pruebas)
+Equipo: Melanny Elizabeth Martinez Delgado, Jose Luis Caicedo Vergara y Gaby Alejandra Gamboa.
 
-## 2. Estructura
+## 1. Qué se necesita
+
+- Node.js 18 o más nuevo (lo probamos con Node 22 y 24).
+- MySQL 8 o más nuevo (lo probamos con MySQL 8 y 9.7). Puede ser con Workbench o por consola.
+- Un navegador actualizado. El frontend carga Tailwind, la letra Inter y los iconos Lucide de internet, así que necesita conexión.
+- VS Code con la extensión Ramcrack Request, que es la que usamos para probar la API.
+
+## 2. Cómo están organizadas las carpetas
+
 ```
-frontend/                     # tienda web (se sirve en http://localhost:3000)
-├── index.html                # vistas: inicio, catálogo, mis pedidos, administración
-├── css/styles.css            # sistema de diseño (modo claro/oscuro)
+frontend/                     # la tienda web (se abre en http://localhost:3000)
+├── index.html                # inicio, catálogo, mis pedidos y administración
+├── css/styles.css            # estilos (modo claro y oscuro)
 └── js/
-    ├── api.js                # cliente de la API (fetch + token JWT)
-    ├── ui.js                 # modales, formularios, avisos, tema
+    ├── api.js                # se conecta con la API (fetch + token)
+    ├── ui.js                 # ventanas, formularios, avisos y tema
     ├── tienda.js             # catálogo, carrito, cuenta, pago, pedidos y factura
-    └── admin.js              # tablero, informes, productos, categorías, usuarios
-sql/                          # fuera de backend/
-├── bikestore.sql             # CREA la BD completa (tablas + preguntas + métodos de pago)
-└── datos_prueba.sql          # INSERT INTO de categorías y productos de ejemplo
+    └── admin.js              # tablero, informes, productos, categorías y usuarios
+sql/                          # está afuera de backend/
+└── bikestore_completo.sql    # crea la base de datos y la llena con todos los datos
 backend/
-├── server.js                 # arranque (verifica BD, crea admin, escucha :3000)
+├── server.js                 # arranca el servidor (revisa la BD, crea el admin y escucha en el 3000)
 ├── package.json
-├── .env.example              # copiar a .env
+├── .env.example              # se copia como .env
 ├── src/
 │   ├── app.js
-│   ├── config/               # env.js, db.js
-│   ├── routes/               # auth, catalogo, carrito, pedido, admin
+│   ├── config/               # env.js y db.js
+│   ├── routes/               # auth, catalogo, carrito, pedido y admin
 │   ├── controllers/
-│   ├── services/             # lógica de negocio (caja blanca: se prueba por separado)
-│   ├── middlewares/          # auth (JWT + roles), upload (imágenes), errores
-│   ├── startup/seedAdmin.js  # crea el administrador inicial
+│   ├── services/             # aquí están las reglas del negocio
+│   ├── middlewares/          # token y roles, subida de imágenes y errores
+│   ├── startup/seedAdmin.js  # crea el administrador la primera vez
 │   └── utils/
-├── uploads/productos/        # imágenes de los productos (se sirven en /uploads/...)
+├── uploads/productos/        # fotos de los productos (se ven en /uploads/...)
 ├── tests/api-smoke.js        # prueba automática de toda la API
-└── docs/ramcrack.md          # guía detallada de pruebas con Ramcrack
+└── docs/ramcrack.md          # guía más detallada de las pruebas con Ramcrack
 ```
 
-## 3. Puesta en marcha (paso a paso)
+## 3. Cómo ponerlo a funcionar
 
-**Paso 1 – Crear la base de datos.**
+### Paso 1: crear la base de datos
 
-**Opción rápida (recomendada): un solo archivo con todo.** `sql/bikestore_completo.sql` crea la BD y la deja poblada (esquema + datos de prueba + 900 productos y 100 clientes con carrito). En Workbench: *File → Open SQL Script* → `bikestore_completo.sql` → ejecutar todo con el rayo. Por consola, desde la raíz:
+Todo está en un solo archivo: `sql/bikestore_completo.sql`. Ese archivo crea la base de datos con sus 9 tablas y la deja llena con todo: las preguntas personales, los métodos de pago, las categorías, 900 productos y 100 clientes con su carrito.
+
+En Workbench: File, Open SQL Script, se escoge `bikestore_completo.sql` y se ejecuta todo con el rayo.
+
+Por consola, parados en la carpeta principal del proyecto (`bike_store`):
+
 ```bash
 mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore_completo.sql
 ```
-Borra y vuelve a crear la BD `bikestore`. Funciona con el *Safe Updates mode* de Workbench activo (lo desactiva solo durante el script y lo restaura).
 
-**Opción por partes.** Desde la carpeta raíz del proyecto (`bike_store`):
-```bash
-mysql -u root -p --default-character-set=utf8mb4 < sql/bikestore.sql
-mysql -u root -p --default-character-set=utf8mb4 < sql/datos_prueba.sql
-```
-(En Workbench: *File → Open SQL Script*, ejecutar `bikestore.sql` y luego `datos_prueba.sql` con el rayo.)
+Si en PowerShell sale que `mysql` no se reconoce, toca poner la ruta completa del programa (cambie la versión por la suya):
 
-En Windows PowerShell, si `mysql` no se reconoce, use la ruta completa del programa (ajuste la versión):
 ```powershell
-Get-Content -Raw -Encoding UTF8 sql\bikestore.sql | & "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u root -p --default-character-set=utf8mb4
-Get-Content -Raw -Encoding UTF8 sql\datos_prueba.sql | & "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u root -p --default-character-set=utf8mb4
+Get-Content -Raw -Encoding UTF8 sql\bikestore_completo.sql | & "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u root -p --default-character-set=utf8mb4
 ```
 
-**Paso 1b (opcional) – Datos masivos.** Desde `backend/`:
-```bash
-node scripts/descargar-imagenes.js            # baja ~156 fotos libres de Unsplash a uploads/productos/seed-*.jpg
-node scripts/generar-datos-masivos.js --cargar   # escribe ../sql/datos_masivos.sql y lo carga en la BD del .env
-```
-Crea 900 productos (600 bicicletas, 120 repuestos, 90 cascos, 90 accesorios), 100 clientes (`cliente001@bikestore.test` … `cliente100@bikestore.test`, contraseña `Cliente123*`, respuesta `bikestore`; uno de cada 10 queda Inactivo) y un carrito activo con 1 a 10 productos por cliente. El único administrador sigue siendo el del `.env`. Se puede repetir: primero borra lo sembrado antes.
+Ojo: este archivo borra la base `bikestore` y la vuelve a crear. También funciona si Workbench tiene activado el Safe Updates mode, porque el script lo apaga mientras corre y lo vuelve a prender al final.
 
-**Paso 2 – Configurar el entorno.** Copie `.env.example` como `.env` y ponga su contraseña de MySQL:
+Datos que quedan para probar:
+
+- Clientes desde `cliente001@bikestore.test` hasta `cliente100@bikestore.test`. Todos tienen la contraseña `Cliente123*` y la respuesta `bikestore`. Uno de cada 10 está inactivo.
+- 900 productos: 600 bicicletas, 120 repuestos, 90 cascos y 90 accesorios. Las fotos ya están en `uploads/productos/`.
+- El único administrador es el que se crea con el `.env` (paso 3).
+
+### Paso 2: configurar el .env
+
+Se copia el archivo `.env.example` con el nombre `.env`:
+
 ```bash
 cp .env.example .env        # en Windows: copy .env.example .env
 ```
-Edite `DB_PASSWORD=` con la contraseña de su MySQL. Lo demás puede quedar igual.
 
-**Paso 3 – Instalar y ejecutar.**
+Luego se abre el `.env` y en `DB_PASSWORD=` se pone la contraseña de su MySQL. Lo demás se puede dejar igual.
+
+### Paso 3: instalar y arrancar
+
 ```bash
 npm i
 npm run dev
 ```
-Debe ver: `Bike Store API lista en http://localhost:3000`. Abra `http://localhost:3000/api/health` → `{"ok":true,...}`.
 
-**Administrador inicial** (se crea solo al arrancar): `admin@bikestore.com` / `Admin123*` (cámbielos en `.env` si quiere).
+Si todo está bien sale el mensaje `Bike Store API lista en http://localhost:3000`. Para comprobarlo abra `http://localhost:3000/api/health` y debe salir `{"ok":true,...}`.
 
-Si aparece un error de conexión, revise `.env` (usuario/contraseña) y que ejecutó `sql/bikestore.sql`.
+El administrador se crea solo cuando el servidor arranca por primera vez. Por defecto es `admin@bikestore.com` con la contraseña `Admin123*`, pero se puede cambiar en el `.env`.
 
-**Paso 4 – Abrir la tienda.** Con el servidor encendido abra **`http://localhost:3000`** en el navegador (recomendado). También funciona abriendo `frontend/index.html` con Live Server (`:5500`) o como archivo: en ese caso `js/api.js` llama a `http://localhost:3000/api`, así que el backend debe estar encendido.
+Si sale un error de conexión, revise el usuario y la contraseña del `.env` y que sí haya ejecutado `sql/bikestore_completo.sql`.
 
-### 3.1 Qué hace el frontend
-| Vista | Quién | Qué usa de la API |
+### Paso 4: abrir la tienda
+
+Con el servidor prendido abra `http://localhost:3000` en el navegador. Esta es la forma recomendada.
+
+También se puede abrir `frontend/index.html` con Live Server (puerto 5500) o como archivo normal. En ese caso `js/api.js` llama a `http://localhost:3000/api`, así que el backend tiene que estar prendido igual.
+
+### 3.1 Qué hace cada parte del frontend
+
+| Pantalla | Quién la usa | Qué rutas de la API usa |
 |---|---|---|
-| Inicio y catálogo (filtro por categoría, búsqueda, orden por precio, rango de precio, detalle) | todos | `GET /catalogo`, `/catalogo/categorias`, `/catalogo/:id` |
-| Carrito lateral | todos | visitante: se guarda en el navegador; al iniciar sesión como Cliente se pasa a `POST /carrito/items`. Cliente: `GET/POST/PUT/DELETE /carrito...` |
-| Ingresar / Crear cuenta / Recuperar contraseña | todos | `/auth/login`, `/auth/registro`, `/auth/preguntas`, `/auth/recuperar/*`, `/auth/perfil` |
-| Pago simulado (los campos de cada método salen de `campos_requeridos`) | Cliente | `GET /pedidos/resumen`, `POST /pedidos/pagar` |
+| Inicio y catálogo (filtrar por categoría, buscar, ordenar por precio, rango de precio y ver detalle) | todos | `GET /catalogo`, `/catalogo/categorias`, `/catalogo/:id` |
+| Carrito | todos | El visitante lo guarda en el navegador. Cuando entra como Cliente se pasa al servidor con `POST /carrito/items`. El Cliente usa `GET/POST/PUT/DELETE /carrito...` |
+| Ingresar, crear cuenta y recuperar contraseña | todos | `/auth/login`, `/auth/registro`, `/auth/preguntas`, `/auth/recuperar/*`, `/auth/perfil` |
+| Pago (simulado) | Cliente | `GET /pedidos/resumen`, `POST /pedidos/pagar` |
 | Mis pedidos, detalle, factura y PDF | Cliente | `GET /pedidos`, `/pedidos/:n`, `/pedidos/:n/factura`, `/factura/pdf` |
-| Admin: Tablero, Informes (exportar Excel/PDF), Productos (con imagen), Categorías, Usuarios | Administrador | `/admin/*` |
+| Administración: tablero, informes (Excel y PDF), productos con imagen, categorías y usuarios | Administrador | `/admin/*` |
 
-Notas del frontend:
-- Solo guarda en el navegador el token de sesión, el tema claro/oscuro y el carrito del visitante. Todo lo demás vive en MySQL.
-- El carrito del Cliente vive en el servidor: **se conserva al cerrar sesión** y reaparece al volver a iniciarla (en cualquier navegador).
-- Pago: Tarjeta de crédito o débito o Nequi. El número de tarjeta se agrupa de 4 en 4 y el vencimiento pone la `/` automáticamente.
-- El filtro de **rango de precio** se aplica en el navegador sobre la lista que devuelve `GET /catalogo` (el backend no tiene ese filtro).
-- No se muestran especificaciones técnicas ni reseñas: no existen en el modelo de datos.
-- Las cuentas de **Administrador no compran** (el backend exige rol Cliente en `/carrito` y `/pedidos`).
-- Si el token vence o la cuenta se inactiva, la sesión se cierra sola y se avisa.
+Cosas para tener en cuenta del frontend:
 
-## 4. Pruebas de backend con Ramcrack Request
+- En el navegador solo se guarda el token de la sesión, el tema claro u oscuro y el carrito del visitante. Todo lo demás está en MySQL.
+- El carrito del Cliente está en el servidor, entonces no se pierde al cerrar sesión. Cuando vuelve a entrar, desde cualquier navegador, le aparecen los mismos productos.
+- Se puede pagar con tarjeta de crédito o débito o con Nequi. El número de la tarjeta se separa de 4 en 4 y en el vencimiento la `/` se pone sola.
+- El filtro por rango de precio lo hace el navegador con la lista que devuelve `GET /catalogo`, porque el backend no tiene ese filtro.
+- No mostramos especificaciones técnicas ni reseñas porque no están en nuestro modelo de datos.
+- Los administradores no pueden comprar. El backend pide rol Cliente en `/carrito` y `/pedidos`.
+- Si el token se vence o la cuenta queda inactiva, la sesión se cierra sola y sale un aviso.
+
+## 4. Pruebas del backend con Ramcrack Request
 
 ### 4.1 Preparar Ramcrack
-1. En VS Code: *Extensions* → buscar **Ramcrack Request** → *Install*. Abra su panel (icono de la barra lateral).
-2. Cree una **colección** llamada `BikeStore`.
-3. Cree un **entorno/variables** con `base_url = http://localhost:3000/api` y `token` (vacío por ahora).
-4. En cada petición use la URL `{{base_url}}/...`. En las que piden sesión, pestaña **Auth → Bearer Token** con `{{token}}`.
-5. Para guardar el token automáticamente: en la petición de login use la opción **guardar en variable** (o *Save response to variable*) con la ruta `json.token` → variable `token`. Si su versión no lo tiene, copie el token de la respuesta y péguelo en la variable `token`.
-6. Para enviar JSON: pestaña **Body → JSON**. Para subir imagen: **Body → Form/Multipart** (ver 4.4).
 
-> Use **dos variables de token**: `token_admin` y `token_cliente`, así alterna fácil entre roles.
+1. En VS Code vaya a Extensions, busque Ramcrack Request e instálela. Después abra su panel desde la barra del lado izquierdo.
+2. Cree una colección que se llame `BikeStore`.
+3. Cree las variables `base_url` con el valor `http://localhost:3000/api` y `token` vacía por ahora.
+4. En cada petición escriba la URL así: `{{base_url}}/...`. En las que piden sesión vaya a la pestaña Auth, escoja Bearer Token y ponga `{{token}}`.
+5. Para no copiar el token a mano, en la petición de login use la opción de guardar en variable (Save response to variable) con `json.token` y la variable `token`. Si su versión no tiene esa opción, copie el token de la respuesta y péguelo en la variable.
+6. Para mandar datos use la pestaña Body y escoja JSON. Para subir una imagen use Body con Form/Multipart (está explicado en el punto 4.4).
 
-### 4.2 Mapa de rutas (todas con prefijo `/api`)
+Consejo: es más cómodo tener dos variables, `token_admin` y `token_cliente`, para cambiar de rol rápido.
+
+### 4.2 Lista de rutas (todas empiezan por /api)
+
 | Método | Ruta | Quién | HU / RF |
 |---|---|---|---|
-| GET | `/health` | público | — |
+| GET | `/health` | público | - |
 | GET | `/auth/preguntas` | público | HU 01 |
 | POST | `/auth/registro` | público | HU 01 |
 | POST | `/auth/login` | público | HU 02 |
-| GET | `/auth/perfil` | sesión | HU 02 |
+| GET | `/auth/perfil` | con sesión | HU 02 |
 | POST | `/auth/recuperar/pregunta` | público | HU 03 |
 | POST | `/auth/recuperar/verificar` | público | HU 03 |
 | POST | `/auth/recuperar/restablecer` | público | HU 03 |
 | GET | `/catalogo` (`?categoria=&buscar=&orden=precio_asc\|precio_desc`) | público | HU 04 |
-| GET | `/catalogo/categorias` · `/catalogo/:id` | público | HU 04 |
+| GET | `/catalogo/categorias` y `/catalogo/:id` | público | HU 04 |
 | GET | `/carrito` | Cliente | HU 05 |
 | POST | `/carrito/items` | Cliente | HU 05 |
 | PUT | `/carrito/items/:id_producto` | Cliente | HU 05 |
 | DELETE | `/carrito/items/:id_producto` | Cliente | HU 05 |
-| GET | `/pedidos/metodos-pago` · `/pedidos/resumen` | Cliente | HU 06 |
+| GET | `/pedidos/metodos-pago` y `/pedidos/resumen` | Cliente | HU 06 |
 | POST | `/pedidos/pagar` | Cliente | HU 06 |
-| GET | `/pedidos` · `/pedidos/:numero` | Cliente | HU 06 |
-| GET | `/pedidos/:numero/factura` · `/factura/pdf` | Cliente | factura |
-| GET/POST/PUT | `/admin/productos` · `/admin/productos/:id` | Admin | HU 07, 09 |
-| PATCH | `/admin/productos/:id/inactivar` · `/activar` | Admin | HU 10, 20 |
-| GET/POST/PUT | `/admin/categorias` · `/admin/categorias/:id` | Admin | HU 19 |
-| PATCH | `/admin/categorias/:id/inactivar` · `/activar` | Admin | HU 19 |
-| GET | `/admin/usuarios` (`?buscar=&rol=&estado=`) · `/:id` | Admin | HU 15 |
-| PATCH | `/admin/usuarios/:id/rol` · `/estado` | Admin | HU 16, 17, 18 |
+| GET | `/pedidos` y `/pedidos/:numero` | Cliente | HU 06 |
+| GET | `/pedidos/:numero/factura` y `/factura/pdf` | Cliente | factura |
+| GET/POST/PUT | `/admin/productos` y `/admin/productos/:id` | Admin | HU 07, 09 |
+| PATCH | `/admin/productos/:id/inactivar` y `/activar` | Admin | HU 10, 20 |
+| GET/POST/PUT | `/admin/categorias` y `/admin/categorias/:id` | Admin | HU 19 |
+| PATCH | `/admin/categorias/:id/inactivar` y `/activar` | Admin | HU 19 |
+| GET | `/admin/usuarios` (`?buscar=&rol=&estado=`) y `/:id` | Admin | HU 15 |
+| PATCH | `/admin/usuarios/:id/rol` y `/estado` | Admin | HU 16, 17, 18 |
 | GET | `/admin/tablero` | Admin | HU 11 |
 | GET | `/admin/alertas` | Admin | HU 22 |
-| GET | `/admin/informes/ventas` · `/productos-mas-vendidos` · `/pedidos` | Admin | HU 12, 13 |
+| GET | `/admin/informes/ventas`, `/productos-mas-vendidos` y `/pedidos` | Admin | HU 12, 13 |
 | GET | `/admin/informes/exportar?tipo=...&formato=excel\|pdf` | Admin | HU 14 |
 
-Filtros de tablero/informes: `?fecha_inicio=2026-01-01&fecha_fin=2026-12-31&id_categoria=1`.
+El tablero y los informes se pueden filtrar así: `?fecha_inicio=2026-01-01&fecha_fin=2026-12-31&id_categoria=1`.
 
-### 4.3 Secuencia recomendada de pruebas (copie los bodies)
+### 4.3 Orden en que hicimos las pruebas (puede copiar los bodies)
 
 **A. Registro y login**
-1. `GET {{base_url}}/auth/preguntas` → ver las 5 preguntas.
-2. `POST {{base_url}}/auth/registro`
+
+1. `GET {{base_url}}/auth/preguntas` para ver las 5 preguntas personales.
+2. `POST {{base_url}}/auth/registro` con este body:
+
 ```json
 { "nombre_usuario": "Ana Pérez", "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*", "id_pregunta": 1, "respuesta_usuario": "Rocky" }
 ```
-   Esperado 201. Pruebe errores: correo repetido (409), contraseña "abc" (400), campos vacíos (400).
-3. `POST {{base_url}}/auth/login` con `{ "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*" }` → guardar `json.token` en `token_cliente`. Respuesta trae `redireccion: "/catalogo"`.
-4. Login del admin `{ "correo_usuario": "admin@bikestore.com", "password_usuario": "Admin123*" }` → guardar en `token_admin` (`redireccion: "/admin/tablero"`).
 
-**B. Catálogo (sin token)**
-- `GET {{base_url}}/catalogo` · `?orden=precio_desc` · `?categoria=2` · `?buscar=casco` · `GET /catalogo/1`.
-- El producto 5 sale con `"disponibilidad": "Agotado"` (stock 0).
+   Debe responder 201. También pruebe los errores: correo repetido da 409, contraseña "abc" da 400 y campos vacíos da 400.
 
-**C. Carrito (token_cliente)**
-- `POST /carrito/items` `{ "id_producto": 3, "cantidad": 2 }` → 201, `total_carrito` 370000.
-- `POST /carrito/items` con producto 5 → 409 (agotado). Con cantidad mayor al stock → 409.
-- `PUT /carrito/items/3` `{ "cantidad": 1 }` · `DELETE /carrito/items/3` · `GET /carrito`.
+3. `POST {{base_url}}/auth/login` con `{ "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*" }`. Guarde `json.token` en `token_cliente`. En la respuesta sale `redireccion: "/catalogo"`.
+4. Haga login con el admin: `{ "correo_usuario": "admin@bikestore.com", "password_usuario": "Admin123*" }` y guarde el token en `token_admin`. Aquí sale `redireccion: "/admin/tablero"`.
 
-**D. Pago y factura (token_cliente)**
-- `GET /pedidos/metodos-pago` → ver los campos que pide cada método.
-- `GET /pedidos/resumen`.
-- `POST /pedidos/pagar`
-  - Métodos de pago: **Tarjeta de crédito o débito** (id 1) y **Nequi** (id 2).
-  - Tarjeta: `{ "id_metodo_pago": 1, "direccion_envio": "Calle 1 # 2-3", "numero_tarjeta": "4111111111111111", "nombre_titular": "Ana Pérez", "fecha_vencimiento": "12/30", "codigo_seguridad": "123" }` (número de 13 a 19 dígitos, vencimiento MM/AA no vencido, código de 3 o 4 dígitos).
-  - Nequi: `{ "id_metodo_pago": 2, "direccion_envio": "Calle 1 # 2-3", "numero_celular": "3001234567" }` (10 dígitos, empieza por 3).
-  - **Simulación de rechazo:** si el número (tarjeta o celular) **termina en `0000`** el pago se rechaza (402), no se crea pedido y el carrito se conserva.
-  - Éxito 201: devuelve `numero_pedido` único, estado `Pagado`; el stock se descuenta.
-- `GET /pedidos` · `GET /pedidos/1` · `GET /pedidos/1/factura` · `GET /pedidos/1/factura/pdf` (en Ramcrack use *Send and Download* o abra la respuesta como archivo).
-- No se guardan los datos de la tarjeta/cuenta (solo se validan).
+**B. Catálogo (no necesita token)**
 
-**E. Recuperar contraseña (3 intentos → bloqueo 15 min)**
-1. `POST /auth/recuperar/pregunta` `{ "correo_usuario": "ana@correo.com" }`
-2. `POST /auth/recuperar/verificar` `{ "correo_usuario": "ana@correo.com", "respuesta_usuario": "mala" }` → 401 "quedan 2"; repetir → 401 "queda 1"; tercera → 429 bloqueado.
-3. Para no esperar 15 min, desbloquee con SQL: `UPDATE usuario SET bloqueado_hasta = NULL, intentos_fallidos = 0 WHERE correo_usuario = 'ana@correo.com';`
-4. `verificar` con `"respuesta_usuario": "rocky"` (no distingue mayúsculas ni espacios) → 200 con `token_recuperacion`.
-5. `POST /auth/recuperar/restablecer` `{ "token_recuperacion": "<token>", "password_nueva": "Nueva456#" }`
+- `GET {{base_url}}/catalogo`, después con `?orden=precio_desc`, `?categoria=2` y `?buscar=casco`, y también `GET /catalogo/1`.
+- El producto 5 sale como `"disponibilidad": "Agotado"` porque tiene stock 0.
 
-**F. Administrador (token_admin)**
-- Categorías: `POST /admin/categorias` `{ "nombre_categoria": "Ropa" }` · `PATCH /admin/categorias/1/inactivar` (409 si tiene productos activos).
-- Usuarios: `GET /admin/usuarios?buscar=ana` · `PATCH /admin/usuarios/2/rol` `{ "rol_usuario": "Administrador" }` · `PATCH /admin/usuarios/2/estado` `{ "estado_usuario": "Inactivo" }` (el admin no puede desactivarse a sí mismo; siempre debe quedar un admin).
-- Cuenta inactiva: su login da 403 "Su cuenta se encuentra inactiva…".
-- `GET /admin/tablero` · `GET /admin/alertas` · `GET /admin/informes/ventas?fecha_inicio=2026-01-01&fecha_fin=2026-12-31` · `/informes/productos-mas-vendidos` · `/informes/pedidos`.
-- Exportar: `GET /admin/informes/exportar?tipo=ventas&formato=excel` (o `pdf`).
-- Con `token_cliente`, cualquier `/admin/...` da **403**; sin token da **401**.
+**C. Carrito (con token_cliente)**
 
-### 4.4 Subir imágenes de productos (HU 07 / HU 09)
-En Ramcrack: método **POST**, URL `{{base_url}}/admin/productos`, Auth Bearer `{{token_admin}}`, **Body → Form (multipart)**:
+- `POST /carrito/items` con `{ "id_producto": 3, "cantidad": 2 }` debe dar 201 y `total_carrito` 370000.
+- Si agrega el producto 5 da 409 porque está agotado. Si pide más cantidad de la que hay también da 409.
+- Luego pruebe `PUT /carrito/items/3` con `{ "cantidad": 1 }`, `DELETE /carrito/items/3` y `GET /carrito`.
+
+**D. Pago y factura (con token_cliente)**
+
+- `GET /pedidos/metodos-pago` muestra los campos que pide cada método.
+- `GET /pedidos/resumen` muestra lo que va a pagar.
+- `POST /pedidos/pagar`:
+  - Hay dos métodos: Tarjeta de crédito o débito (id 1) y Nequi (id 2).
+  - Con tarjeta: `{ "id_metodo_pago": 1, "direccion_envio": "Calle 1 # 2-3", "numero_tarjeta": "4111111111111111", "nombre_titular": "Ana Pérez", "fecha_vencimiento": "12/30", "codigo_seguridad": "123" }`. El número debe tener de 13 a 19 dígitos, el vencimiento va en MM/AA y no puede estar vencido, y el código es de 3 o 4 dígitos.
+  - Con Nequi: `{ "id_metodo_pago": 2, "direccion_envio": "Calle 1 # 2-3", "numero_celular": "3001234567" }`. El celular debe tener 10 dígitos y empezar por 3.
+  - Para simular un pago rechazado: si el número de la tarjeta o del celular termina en `0000`, el pago se rechaza con 402, no se crea el pedido y el carrito queda igual.
+  - Si sale bien da 201, devuelve el `numero_pedido`, el estado queda en `Pagado` y se descuenta el stock.
+- Después pruebe `GET /pedidos`, `GET /pedidos/1`, `GET /pedidos/1/factura` y `GET /pedidos/1/factura/pdf`. Para el PDF en Ramcrack use Send and Download o abra la respuesta como archivo.
+- Los datos de la tarjeta o de Nequi no se guardan, solo se revisan.
+
+**E. Recuperar contraseña (3 intentos y se bloquea 15 minutos)**
+
+1. `POST /auth/recuperar/pregunta` con `{ "correo_usuario": "ana@correo.com" }`.
+2. `POST /auth/recuperar/verificar` con `{ "correo_usuario": "ana@correo.com", "respuesta_usuario": "mala" }`. La primera vez da 401 y dice que quedan 2, la segunda dice que queda 1 y la tercera da 429 porque se bloquea.
+3. Para no esperar los 15 minutos se puede desbloquear en MySQL: `UPDATE usuario SET bloqueado_hasta = NULL, intentos_fallidos = 0 WHERE correo_usuario = 'ana@correo.com';`
+4. `verificar` con `"respuesta_usuario": "rocky"` da 200 y devuelve `token_recuperacion`. No importa si se escribe con mayúsculas o con espacios.
+5. `POST /auth/recuperar/restablecer` con `{ "token_recuperacion": "<token>", "password_nueva": "Nueva456#" }`.
+
+**F. Administrador (con token_admin)**
+
+- Categorías: `POST /admin/categorias` con `{ "nombre_categoria": "Ropa" }`. `PATCH /admin/categorias/1/inactivar` da 409 si la categoría todavía tiene productos activos.
+- Usuarios: `GET /admin/usuarios?buscar=ana`, `PATCH /admin/usuarios/2/rol` con `{ "rol_usuario": "Administrador" }` y `PATCH /admin/usuarios/2/estado` con `{ "estado_usuario": "Inactivo" }`. El admin no se puede desactivar a sí mismo y siempre tiene que quedar por lo menos un admin.
+- Si una cuenta está inactiva, al hacer login da 403 con el mensaje "Su cuenta se encuentra inactiva...".
+- `GET /admin/tablero`, `GET /admin/alertas`, `GET /admin/informes/ventas?fecha_inicio=2026-01-01&fecha_fin=2026-12-31`, `/informes/productos-mas-vendidos` y `/informes/pedidos`.
+- Para exportar: `GET /admin/informes/exportar?tipo=ventas&formato=excel` (o `formato=pdf`).
+- Si usa el `token_cliente` en cualquier ruta `/admin/...` da 403, y si no manda token da 401.
+
+### 4.4 Subir imágenes de productos (HU 07 y HU 09)
+
+En Ramcrack: método POST, URL `{{base_url}}/admin/productos`, Auth Bearer con `{{token_admin}}` y en Body escoja Form (multipart) con estos campos:
 
 | Campo | Tipo | Ejemplo |
 |---|---|---|
@@ -213,39 +239,56 @@ En Ramcrack: método **POST**, URL `{{base_url}}/admin/productos`, Auth Bearer `
 | precio_producto | texto | 55000 |
 | cantidad_stock | texto | 10 |
 | id_categoria | texto | 3 |
-| **imagen_producto** | **archivo** | su `.jpg` o `.png` |
+| imagen_producto | archivo | un `.jpg` o `.png` |
 
-- El campo del archivo **debe llamarse `imagen_producto`**. Solo JPG o PNG (máx. 5 MB, ajustable con `MAX_IMAGE_MB`).
-- La respuesta trae `imagen_url` (ej. `/uploads/productos/1700000000-123.png`). Ábrala en el navegador: `http://localhost:3000/uploads/productos/...`.
-- Actualizar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar (y opcionalmente una nueva `imagen_producto`; la anterior se borra, salvo las `ejemplo-*` y `seed-*`, que comparten varios productos).
-- Errores a probar: precio 0 → 400, cantidad negativa → 400, nombre repetido → 409, GIF → 400, sin imagen al crear → 400.
-- Inactivar/reactivar: `PATCH /admin/productos/7/inactivar` y `/activar` (no se reactiva si su categoría está inactiva). Un producto inactivo desaparece del catálogo.
+- El campo de la foto tiene que llamarse `imagen_producto`. Solo acepta JPG o PNG de máximo 5 MB (eso se cambia con `MAX_IMAGE_MB`).
+- En la respuesta sale `imagen_url`, por ejemplo `/uploads/productos/1700000000-123.png`. La puede abrir en el navegador con `http://localhost:3000/uploads/productos/...`.
+- Para editar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar. Si manda una foto nueva en `imagen_producto`, la anterior se borra. Las fotos `ejemplo-*` y `seed-*` no se borran porque varios productos las usan.
+- Errores que se deben probar: precio 0 da 400, cantidad negativa da 400, nombre repetido da 409, una imagen GIF da 400 y crear sin imagen da 400.
+- Para inactivar y activar: `PATCH /admin/productos/7/inactivar` y `/activar`. No se puede activar si su categoría está inactiva. Un producto inactivo ya no sale en el catálogo.
 
-### 4.5 Pruebas en Ramcrack (pestaña *Tests*)
-Para cada petición puede validar: código de estado (ej. `201`), tiempo de respuesta y campos del JSON (ej. `ok == true`). Los códigos esperados están en las tablas de arriba (400 datos inválidos, 401 sin sesión/credenciales, 402 pago rechazado, 403 sin permisos/cuenta inactiva, 404 no existe, 409 regla de negocio, 429 bloqueo de recuperación).
+### 4.5 Validar respuestas en Ramcrack (pestaña Tests)
 
-## 5. Pruebas automáticas (caja blanca / regresión)
-Con el servidor encendido en otra terminal:
+En cada petición se puede revisar el código de estado (por ejemplo `201`), el tiempo de respuesta y los campos del JSON (por ejemplo `ok == true`). Estos son los códigos que usa la API:
+
+| Código | Qué significa |
+|---|---|
+| 400 | datos inválidos o incompletos |
+| 401 | no hay sesión o las credenciales están mal |
+| 402 | pago rechazado |
+| 403 | no tiene permiso o la cuenta está inactiva |
+| 404 | no existe |
+| 409 | no cumple una regla del negocio |
+| 429 | recuperación bloqueada por intentos |
+
+## 5. Prueba automática
+
+Con el servidor prendido, en otra terminal dentro de `backend/`:
+
 ```bash
 npm run test:api
 ```
-Ejecuta 102 verificaciones sobre todos los RF/HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes, exportación) y termina con `Resultado: N correctas, 0 con falla`. Se puede repetir las veces que quiera (usa correos únicos).
-La lógica está aislada en `src/services/*` (sin dependencia de Express), por lo que cada regla de negocio puede probarse por separado: validaciones, bloqueo de 3 intentos, stock, recálculo de total, reglas de roles.
 
-## 6. Decisiones frente al Diccionario de Datos (léalas)
-1. **`carrito.id_usuario`** (confirmado 2026-11-27): **índice normal, no UNIQUE**. Un usuario puede tener varios carritos en el tiempo (uno por compra), pero el servicio garantiza **un solo carrito activo** (sin pedido). Ese carrito **se conserva aunque el cliente cierre sesión**: al volver a entrar encuentra los mismos productos. Corregido en el diccionario (campo `carrito.id_usuario` y RN-05).
-2. **Factura**: el ER no tiene tabla factura; se **deriva del pedido** (`FAC-000001`) en JSON y PDF.
-3. **Métodos y datos de pago** (confirmado 2026-11-27): solo **Tarjeta de crédito o débito** y **Nequi** (PSE eliminado). Los datos se validan pero **no se almacenan**; el rechazo simulado es un número que termina en `0000`. Documentado en el diccionario (dominio de `nombre_metodo` y RN-09).
-4. **Umbral de existencias bajas = 5** (`STOCK_BAJO_UMBRAL`, confirmado 2026-11-27; RN-14 del diccionario). También se aplican: al menos un administrador activo y categoría con productos activos no se inactiva.
-5. Atributos derivados (`subtotal`, `disponibilidad`, alertas e informes) se calculan, no se almacenan; `total_carrito` sí.
+Hace 102 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez.
+
+Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
+
+## 6. Decisiones que tomamos frente al diccionario de datos
+
+1. `carrito.id_usuario` es un índice normal y no UNIQUE (lo confirmamos el 27/11/2026). Un usuario puede tener varios carritos con el tiempo, uno por cada compra, pero solo uno activo (sin pedido). Ese carrito se queda guardado aunque el cliente cierre sesión. Esto también quedó corregido en el diccionario (campo `carrito.id_usuario` y RN-05).
+2. La factura no tiene tabla propia porque el ER no la tiene. Se arma a partir del pedido (`FAC-000001`) y se puede ver en JSON y en PDF.
+3. Solo hay dos métodos de pago: tarjeta de crédito o débito y Nequi. Quitamos PSE (confirmado el 27/11/2026). Los datos de pago se revisan pero no se guardan, y el rechazo se simula con un número terminado en `0000`. Está en el diccionario (dominio de `nombre_metodo` y RN-09).
+4. Un producto tiene pocas existencias cuando le quedan 5 o menos (`STOCK_BAJO_UMBRAL`, confirmado el 27/11/2026, RN-14). Además siempre tiene que haber un administrador activo y no se puede inactivar una categoría que tenga productos activos.
+5. `subtotal`, `disponibilidad`, las alertas y los informes se calculan cuando se piden y no se guardan. `total_carrito` sí se guarda.
 
 ## 7. Problemas comunes
-| Síntoma | Solución |
+
+| Qué pasa | Cómo se arregla |
 |---|---|
-| `Access denied for user 'root'` | Corrija `DB_USER`/`DB_PASSWORD` en `.env` |
-| `Unknown database 'bikestore'` / tablas inexistentes | Ejecute `sql/bikestore.sql` |
-| Acentos raros en preguntas/métodos | Ejecute los SQL con `--default-character-set=utf8mb4` (o desde Workbench) |
-| `EADDRINUSE :3000` | Otro proceso usa el puerto; cambie `PORT` en `.env` |
-| 401 en rutas protegidas | Falta Auth Bearer con el token del login (vence a las 8 h) |
+| `Access denied for user 'root'` | Revise `DB_USER` y `DB_PASSWORD` en el `.env` |
+| `Unknown database 'bikestore'` o no existen las tablas | Ejecute `sql/bikestore_completo.sql` |
+| Las tildes salen raras en las preguntas o métodos de pago | Ejecute los SQL con `--default-character-set=utf8mb4` o desde Workbench |
+| `EADDRINUSE :3000` | Otro programa está usando el puerto. Cambie `PORT` en el `.env` |
+| 401 en las rutas que piden sesión | Falta poner Auth Bearer con el token del login (el token dura 8 horas) |
 | 403 en `/admin` | Está usando el token de un Cliente |
-| La imagen no sube | El campo debe llamarse `imagen_producto`, ser JPG/PNG y el Body debe ser Form/Multipart |
+| La imagen no sube | El campo debe llamarse `imagen_producto`, ser JPG o PNG y el Body debe ser Form/Multipart |
