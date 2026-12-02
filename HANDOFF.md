@@ -1,19 +1,3 @@
-# HANDOFF – Proyecto Bike Store (transferencia a Claude Code)
-
-Fecha de corte: 2026-11-27. Autor del encargo: Jose Luis Caicedo Vergara (aprendiz ADSO, SENA – Centro de Biotecnología Industrial, Palmira / Candelaria).
-Equipo: Melanny Elizabeth Martinez Delgado, Jose Luis Caicedo Vergara, Gaby Alejandra Gamboa.
-Idioma de trabajo: **español**, estilo conciso. Preferencia declarada: entregar archivos completos y funcionales, sin mostrar el proceso técnico intermedio.
-
----
-## ⚠️ AVISO DE DISCREPANCIA (leer primero)
-El encargo de esta transferencia describía el proyecto como una *"fábrica automatizada de videos de terror psicológico para YouTube"* (guiones, escenas, imágenes, animación, narración, música, SFX, subtítulos, edición, miniaturas, publicación en YouTube).
-
-**Nada de eso fue discutido, acordado ni implementado en esta conversación.** Una búsqueda en todo el historial solo encuentra esas palabras en el mensaje que pidió este documento. El proyecto real trabajado de principio a fin es **Bike Store** (tienda en línea de bicicletas y accesorios, SENA ADSO).
-
-Por tanto:
-- Este HANDOFF documenta **Bike Store**, fielmente.
-- La fábrica de videos **no se documenta como funcionalidad, decisión ni requisito**, porque no existe en el historial. Si es un proyecto distinto, requiere su propio levantamiento de requisitos; no hay que mezclarlo con este repositorio.
-- Claude Code NO debe asumir ninguna parte de esa fábrica de videos a partir de este documento.
 
 ---
 ## 1. Objetivo del proyecto
@@ -40,13 +24,6 @@ Fuentes: `ProyectoDidactico-BikeStore-Aprendiz.docx` (RF/RNF), `Requerimientos_F
 | Tablero e informes | Tablero, ventas, productos más vendidos, pedidos; filtros fecha y categoría; exportar Excel/PDF | 11–14 |
 | Alertas | Agotado / Existencias bajas (umbral 5) | 22 |
 
-### Pendiente / no hecho
-- **Frontend**: no existe ni se pidió en esta etapa.
-- ~~Cuadernos de Python~~: **descartados por el usuario (2026-11-27)**, ya no forman parte del encargo.
-- Colección importable de Ramcrack: no se generó (solo guía en README/docs).
-- Pruebas unitarias aisladas de servicios (jest, etc.): no existen; solo la prueba de humo HTTP.
-- Cobertura exacta RF-por-RF: se mapeó por diseño (RF→HU→endpoints) pero **no hay una matriz de trazabilidad formal** guardada. Conviene crearla.
-- Reglas HU 21 y 23 (disponibilidad / subtotal): cubiertas como atributos derivados en respuestas; no hay endpoint dedicado.
 
 ## 3. Arquitectura
 - **Stack:** Node.js (probado v22) + Express 5, mysql2/promise, MySQL 8.
@@ -86,10 +63,10 @@ referencias/              # entregables previos del equipo (ER, MER, diccionario
 - **MySQL 8**: conexión por pool con `.env`.
 - No hay integración con YouTube ni con ningún servicio de IA/medios en este proyecto.
 
-## 7. Decisiones tomadas (no cambiar sin consultar)
+## 7. Decisiones tomadas 
 Técnicas y de datos:
 1. BD = ER + MER + Diccionario del equipo: 9 tablas, 8 relaciones, **sin ciclos cerrados**. "No crear ni suponer nada" fuera de eso.
-2. **`carrito.id_usuario` con INDEX normal, no UNIQUE** (el diccionario dice UNIQUE pero contradice pedido.id_carrito UNIQUE: un usuario solo podría comprar una vez). El servicio garantiza un carrito activo (sin pedido) por usuario, que **se conserva al cerrar sesión**. **Confirmado por el usuario (2026-11-27)** y corregido en el diccionario (`referencias/Ev_Diccionario…docx`, campo carrito.id_usuario y RN-05). `sql/opcional_carrito_unico.sql` fue eliminado.
+2. **`carrito.id_usuario` . El servicio garantiza un carrito activo (sin pedido) por usuario, que **se conserva al cerrar sesión**. **Confirmado por el usuario (2026-11-27)** y corregido en el diccionario (`referencias/Ev_Diccionario…docx`, campo carrito.id_usuario y RN-05). `sql/opcional_carrito_unico.sql` fue eliminado.
 3. Factura sin tabla propia: se deriva del pedido (`FAC-` + 6 dígitos).
 4. Datos de pago no se almacenan; solo se validan. Rechazo simulado si el número (tarjeta/celular) termina en `0000`: 402, no se crea pedido, carrito intacto. Métodos: **Tarjeta de crédito o débito** (número 13–19 dígitos, titular, vencimiento MM/AA no vencido, código 3–4) y **Nequi** (celular de 10 dígitos que empieza por 3). **PSE eliminado por el usuario (2026-11-27)**. Confirmado y documentado en el diccionario (RN-09).
 5. Atributos derivados no se guardan: `subtotal`, `disponibilidad`, alertas, informes. `total_carrito` sí.
@@ -109,16 +86,7 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 - **Incidencia resuelta:** el cliente `mysql` cargaba acentos con doble codificación, rompiendo la coincidencia del nombre "Tarjeta de crédito o débito"; se corrigió con `SET NAMES utf8mb4` en los SQL y `--default-character-set=utf8mb4`. Además un método de pago sin reglas ahora se rechaza (400) en vez de saltarse la validación.
 - **Entorno:** la sesión perdió una vez el proyecto por reinicio; se reconstruyó íntegro. El código vigente es el de `backend/` de este paquete.
 - **Limitaciones conocidas:** el bloqueo de 15 min solo se probó automáticamente simulando el desbloqueo por SQL (`DESBLOQUEAR_SQL`); no hay pruebas unitarias; no hay paginación en listados; las imágenes viven en disco local; sin rate limiting ni helmet.
-- **Pendientes del usuario:** ninguno de las decisiones 2, 4 y 9 (confirmadas el 2026-11-27).
 
-## 9. Próximos pasos (en orden, sin rehacer lo hecho)
-1. Levantar y verificar: crear BD, `.env`, `npm i`, `npm run dev`, `npm run test:api` (esperado 102/0).
-2. Aclarar con el usuario la discrepancia del aviso inicial (¿Bike Store o proyecto de videos?).
-3. Crear matriz de trazabilidad RF-01..31 → HU → endpoint → prueba, y detectar huecos reales (requiere los RF originales).
-4. ~~Confirmar decisiones 2, 4 y 9~~: confirmadas el 2026-11-27.
-5. Si lo piden: colección Ramcrack importable, pruebas unitarias de servicios, paginación.
-6. ~~Cuadernos de Python~~: descartados por el usuario.
-7. Frontend solo si el usuario lo solicita.
 
 ## 10. Instrucciones para Claude Code
 - Responder en **español**, conciso. Entregar archivos completos y funcionales.
@@ -133,39 +101,39 @@ De proceso (del usuario): hablar en español; no agregar campos a la plantilla o
 - Archivos de entrada del usuario viven en `/mnt/user-data/uploads` (pueden no existir en otra sesión).
 
 ---
-## 11. Actualización 2026-11-27 – Frontend (Claude Code)
+## 9. Actualización 2026-11-27 – Frontend (Claude Code)
 - **Implementado:** `frontend/` (HTML + JavaScript + Tailwind CDN 3.4.17 + Lucide 0.469.0), basado en el prototipo visual `bike_store_tienda_online.html` del equipo, conectado a la API real (sin datos simulados en el navegador). Vistas: inicio, catálogo, detalle, carrito lateral, registro/login/recuperación, pago simulado, mis pedidos, factura (JSON + PDF) y panel admin (tablero, informes con exportación, productos con imagen, categorías, usuarios).
 - **Cambio en backend:** solo una línea en `src/app.js` (`express.static` de `../frontend`). Esquema, rutas y reglas sin cambios. `npm run test:api` → 101/0 tras el cambio (Node 24, MySQL 9.7).
 - **Decisiones del frontend (aprobadas por el usuario):** no se muestran especificaciones/reseñas (no están en la BD); filtro por rango de precio en el navegador; carrito de visitante en `localStorage` que se pasa al servidor al iniciar sesión como Cliente; los campos de pago salen de `campos_requeridos` del backend (PSE se eliminó después por decisión del usuario); el admin no compra.
 - **Pendiente:** matriz de trazabilidad RF→HU→endpoint. (Cuadernos de Python: descartados. Decisiones 2, 4 y 9: confirmadas.)
 - **Diccionario alineado con la BD (2026-11-27, pedido del usuario):** `referencias/Ev_Diccionario…docx` ahora describe exactamente `sql/bikestore.sql`: MySQL 8 (antes decía PostgreSQL), tipos INT/AUTO_INCREMENT/DECIMAL/DATETIME, `password_usuario` (antes `contrasena_usuario`), tabla CARRITO con `total_carrito` almacenado (se retiraron `fecha_creacion` y `estado_carrito`, que no existen en la BD), RN-05/07/08 sin "estado Pagado" del carrito, métodos de pago Tarjeta y Nequi (RN-09), y reglas nuevas RN-14 (umbral 5), RN-15 (≥1 administrador activo) y RN-16 (categoría/producto inactivos). Verificado campo por campo contra el SQL con un script (solo difiere el orden de columnas de `pago_simulado`). La Fig. 1 del diccionario se corrigió (password_usuario, total_carrito, sin estado_carrito) y también `ER_BikeStore_pata_de_gallina.drawio`. **Pendiente:** el `ER_BikeStore_pata_de_gallina.png` y los MER (`MER_*.drawio/png`) siguen con los campos viejos; volver a exportar el PNG desde draw.io.
 
-## 12. Actualización 2026-11-28 – Conexión frontend ↔ backend
+## 10. Actualización 2026-11-28 – Conexión frontend ↔ backend
 - **Problema:** al abrir el frontend fuera del backend (Live Server :5500, otro puerto) `js/api.js` llamaba a `/api` del servidor equivocado → "Ocurrió un error inesperado".
 - **Corrección:** `frontend/js/api.js` usa ruta relativa solo si la página se sirve en el puerto 3000; en cualquier otro caso apunta a `http://localhost:3000` (configurable con `window.BIKESTORE_API`). CORS ya estaba abierto. Backend sin cambios.
 - **Estructura:** la carpeta `sql/` está en la raíz del proyecto (fuera de `backend/`); README actualizado. Los comandos `mysql ... < sql/bikestore.sql` se ejecutan desde la raíz.
 
-## 13. Actualización 2026-11-28 – Datos masivos (pedido del usuario)
+## 11. Actualización 2026-11-28 – Datos masivos (pedido del usuario)
 - `backend/scripts/descargar-imagenes.js` + `scripts/seed/imagenes.json`: 156 fotos de Unsplash (licencia libre) en `uploads/productos/seed-*.jpg` (~17 MB).
 - `backend/scripts/generar-datos-masivos.js [--cargar]` → `sql/datos_masivos.sql`: 900 productos, 100 clientes (10 Inactivos), 100 carritos activos con 1–10 productos. Solo 1 administrador. Esquema sin cambios. Cargado y verificado (totales de carrito correctos, ninguna cantidad supera el stock).
 
-## 14. Actualización 2026-11-28 – Ajustes de frontend (pedido del usuario)
+## 12. Actualización 2026-11-28 – Ajustes de frontend (pedido del usuario)
 - Tablero admin: "Productos más vendidos" como ranking compacto (top 5, enlace al informe) y "Alertas de inventario" con contadores Todas/Agotados/Existencias bajas (filtran), búsqueda y paginación de 6 → ya no alargan la página.
 - Tablas de Productos y Usuarios del admin paginadas (20 por página). Catálogo por tandas de 24 con "Ver más productos".
 - Tarjetas de producto con animación al pasar el mouse (elevación, borde/sombra naranja, zoom de imagen, brillo y barra superior); con teclado se resalta con `:focus-within`. Respeta `prefers-reduced-motion`.
 - Responsive verificado sin desbordes horizontales a 375, 768 y 1280 px. Solo frontend; backend sin cambios.
 
-## 15. Actualización 2026-11-29 – Verificación y seguridad
+## 13. Actualización 2026-11-29 – Verificación y seguridad
 - `npm run test:api` → **102 correctas, 0 con falla**. Ajustes: la prueba lee `backend/.env` (antes usaba el admin por defecto) y el detalle de producto usa un producto activo del catálogo (el id 1 está Inactivo en la BD del usuario).
 - `borrarImagen` ya no borra `seed-*` (compartidas por varios productos) y se espera el borrado antes de responder.
 - Raíz con `.gitignore` (excluye .env, .api-request con tokens, CLAUDE.md, .claude, node_modules). Repositorio: github.com/melannyelizabethm6-star/BikeStore_Proyecto (main). JWT_SECRET local cambiado por uno aleatorio.
 
-## 16. Actualización 2026-11-30 – Carga de datos sin errores
+## 14. Actualización 2026-11-30 – Carga de datos sin errores
 - Error reportado en otro PC: Workbench "Safe Updates" (Error 1175) bloqueaba los DELETE de limpieza de `datos_masivos.sql`. Ahora el script desactiva `SQL_SAFE_UPDATES` solo durante la ejecución y lo restaura.
 - Recarga tolerante: `ON DUPLICATE KEY UPDATE` (no-op) en productos y clientes sembrados que no se pudieron borrar (en carritos ajenos o con pedidos).
 - Nuevo `sql/bikestore_completo.sql` (generado): esquema + datos_prueba + datos_masivos en un archivo. Probado en BD temporal con safe updates activo: desde cero, recarga con datos cruzados y segunda recarga, sin errores.
 
-## 17. Actualización 2026-12-01 – Diccionario (pedido del usuario)
+## 15. Actualización 2026-12-01 – Diccionario (pedido del usuario)
 - `referencias/Ev_Diccionario…docx`: correo de Gaby en lugar del marcador; nombre de la BD `bikestore` (antes `BD_bikestore`, igual que crea el SQL); filas de `pago_simulado` en el orden del SQL. Verificado por script: 9 tablas, nombres, orden, tipos, longitudes y nulos coinciden con `sql/bikestore.sql`.
 - El diccionario ya no se versiona (está en .gitignore): se entrega solo en Taiga. ER y MER se dejan como están por decisión del usuario (no tocar). En Taiga el diccionario (PDF del 19-nov) está desactualizado; falta subir el corregido.
 - **2026-12-02:** en `sql/` solo queda `bikestore_completo.sql` (se borraron `bikestore.sql`, `datos_prueba.sql` y `datos_masivos.sql` a pedido del usuario). También se retiró `backend/scripts/generar-datos-masivos.js`, que armaba el completo a partir de esos tres archivos. `backend/README.md` reescrito en lenguaje más sencillo.
