@@ -167,13 +167,22 @@ function actualizarScroll() {
   const prog = $('fab-prog'); if (prog) prog.style.strokeDashoffset = String(132 * (1 - (max > 0 ? y / max : 0)));
   $('site-header')?.classList.toggle('scrolled', y > 10);
 }
+function quitarCarga() {
+  const l = $('bs-loader'); if (!l || l.classList.contains('ld-fin')) return;
+  l.classList.add('ld-fin'); l.setAttribute('aria-busy', 'false');
+  setTimeout(() => l.remove(), 600);
+}
 let scrollPend = false;
 window.addEventListener('scroll', () => { if (!scrollPend) { scrollPend = true; requestAnimationFrame(() => { scrollPend = false; actualizarScroll(); }); } }, { passive: true });
 window.addEventListener('resize', actualizarScroll);
 
 document.addEventListener('DOMContentLoaded', () => {
   verSlide(0);
-  cargarResumen();
+  const resumen = cargarResumen();
+  // Pantalla de carga: se quita cuando la página y los productos están listos (mín. 1,2 s, máx. 8 s)
+  const t0 = Date.now(), cargada = new Promise((r) => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
+  Promise.race([Promise.all([resumen, cargada]), new Promise((r) => setTimeout(r, 8000))])
+    .then(() => setTimeout(quitarCarga, Math.max(0, 1200 - (Date.now() - t0))));
   actualizarScroll();
   new MutationObserver(actualizarScroll).observe($('main'), { childList: true, subtree: true });
   // Cuando tienda.js llena las categorías, se pintan los filtros

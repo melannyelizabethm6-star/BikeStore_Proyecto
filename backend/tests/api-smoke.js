@@ -51,6 +51,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Cliente Prueba' } }); check('registro incompleto 400', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: 'mal', password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('correo inválido 400', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: 'abc', id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('contraseña débil 400', r.status === 400);
+  r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: 'Aa1*' + 'x'.repeat(61), id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('contraseña de 65 caracteres 400', r.status === 400 && /máximo 64/.test(r.data.message));
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'ab' } }); check('respuesta corta 400', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Cliente Prueba', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: '  Rocky ' } }); check('registro exitoso 201', r.status === 201);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Cliente Prueba', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('correo duplicado 409', r.status === 409);
@@ -193,5 +194,10 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('GET', '/admin/informes/exportar?tipo=pedidos&formato=xml', { token: ta }); check('formato inválido 400', r.status === 400);
 
   console.log(`\nResultado: ${pass} correctas, ${fail} con falla`);
+  // Deja la base como estaba: borra clientes, pedidos, categorías y productos de esta prueba
+  if (!process.env.CONSERVAR_DATOS_PRUEBA) {
+    try { console.log('Datos de prueba borrados:', await require('./limpiar-pruebas').limpiarPruebas()); }
+    catch (e) { console.log('Aviso: no se pudieron borrar los datos de prueba:', e.message); }
+  }
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('Error ejecutando pruebas (¿servidor encendido?):', e.message); process.exit(1); });

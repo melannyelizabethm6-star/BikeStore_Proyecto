@@ -22,9 +22,75 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Iconos Lucide (versión fija) -->
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-    <link rel="stylesheet" href="css/styles.css?v=20261202">
+    <link rel="stylesheet" href="css/styles.css?v=20261203">
 </head>
 <body class="bg-brand-darkBg text-gray-100 min-h-screen flex flex-col transition-colors duration-300">
+    <!-- Pantalla de carga: logo en el centro mientras carga la tienda -->
+    <div id="bs-loader" role="status" aria-live="polite" aria-label="Cargando Bike Store">
+        <div class="ld-box">
+            <div class="ld-logo"><span class="ld-ring" aria-hidden="true"></span><svg viewBox="0 0 120 120" class="ld-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                        <defs>
+                            <!-- Fondo circular profundo -->
+                            <radialGradient id="ldbsBadgeBg" cx="35%" cy="25%" r="80%">
+                                <stop offset="0%" stop-color="#1A2833"/>
+                                <stop offset="60%" stop-color="#0E1A24"/>
+                                <stop offset="100%" stop-color="#081018"/>
+                            </radialGradient>
+                            <!-- Gradiente Naranja Marca -->
+                            <linearGradient id="ldbsOrangeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#7AB32E"/>
+                                <stop offset="100%" stop-color="#A3D65C"/>
+                            </linearGradient>
+                            <!-- Gradiente Turquesa / Azul Deportivo -->
+                            <linearGradient id="ldbsTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="100%" stop-color="#D9EFC0"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Base redonda -->
+                        <circle cx="60" cy="60" r="59" fill="url(#ldbsBadgeBg)"/>
+                        <!-- Anillo interior de precisión -->
+                        <circle cx="60" cy="60" r="53" fill="none" stroke="url(#ldbsTealGrad)" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+                        <!-- Resplandor sutil central -->
+                        <circle cx="60" cy="62" r="34" fill="#7AB32E" fill-opacity="0.08"/>
+
+                        <!-- Rueda Trasera (con puntos de carrito e-commerce) -->
+                        <circle cx="38" cy="76" r="14.5" fill="none" stroke="url(#ldbsTealGrad)" stroke-width="4.5"/>
+                        <circle cx="38" cy="76" r="3" fill="#FFFFFF"/>
+                        <!-- Rueditas de carrito integradas en la base -->
+                        <circle cx="33" cy="85" r="2.2" fill="#8CC63F"/>
+                        <circle cx="43" cy="85" r="2.2" fill="#8CC63F"/>
+
+                        <!-- Rueda Delantera -->
+                        <circle cx="83" cy="76" r="14.5" fill="none" stroke="url(#ldbsTealGrad)" stroke-width="4.5"/>
+                        <circle cx="83" cy="76" r="3" fill="#FFFFFF"/>
+
+                        <!-- Canasta / Carrito de Compras Trasero (Naranja) -->
+                        <path d="M19 52 H26 L31 69 H47 L51 56 H28" fill="none" stroke="url(#ldbsOrangeGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="30" y1="62.5" x2="48.5" y2="62.5" stroke="url(#ldbsOrangeGrad)" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <!-- Cuadro Aerodinámico de Bicicleta -->
+                        <path d="M38 76 L51 54 H71 L58 76 Z" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
+                        <!-- Tija y Sillín -->
+                        <line x1="51" y1="54" x2="48" y2="45" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M42 45 H54" stroke="url(#ldbsTealGrad)" stroke-width="4.5" stroke-linecap="round"/>
+
+                        <!-- Horquilla y Manillar de Ruta -->
+                        <path d="M71 54 L83 76" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+                        <path d="M68 45 H76 C80 45 81 51 76 52" fill="none" stroke="url(#ldbsOrangeGrad)" stroke-width="4" stroke-linecap="round"/>
+
+                        <!-- Flecha Dinámica de Velocidad / Crecimiento -->
+                        <path d="M63 73 L93 38" stroke="url(#ldbsOrangeGrad)" stroke-width="4.8" stroke-linecap="round"/>
+                        <path d="M82 37 H94 V49" fill="none" stroke="url(#ldbsOrangeGrad)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg></div>
+            <div class="ld-name"><b>BIKE</b> <span>STORE</span></div>
+            <div class="ld-bar" aria-hidden="true"><i></i></div>
+            <p class="ld-txt">Cargando la tienda…</p>
+        </div>
+    </div>
+    <script>setTimeout(function(){var l=document.getElementById('bs-loader');if(l){l.classList.add('ld-fin');setTimeout(function(){l.remove()},600)}},10000)</script>
+
 
     <!-- CABECERA (azul oscuro en modo claro y oscuro) -->
     <header id="site-header" class="site-header bs-header sticky top-0 z-40">
@@ -186,16 +252,6 @@
                         <button type="button" onclick="verSlide(1)" aria-label="Mensaje 2"></button>
                         <button type="button" onclick="verSlide(2)" aria-label="Mensaje 3"></button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Beneficios -->
-            <div class="bs-perks">
-                <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4">
-                    <div class="perk2"><i data-lucide="credit-card"></i><span>Paga con tarjeta o Nequi</span></div>
-                    <div class="perk2"><i data-lucide="file-text"></i><span>Factura en PDF</span></div>
-                    <div class="perk2"><i data-lucide="shopping-cart"></i><span>Tu carrito queda guardado</span></div>
-                    <div class="perk2"><i data-lucide="shield-check"></i><span>Retracto en 5 días</span></div>
                 </div>
             </div>
 

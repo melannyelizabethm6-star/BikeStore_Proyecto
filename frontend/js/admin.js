@@ -53,11 +53,86 @@ const soloFiltros = (f) => ({ fecha_inicio: f.fecha_inicio, fecha_fin: f.fecha_f
 function applyDf() { if (leerFiltro('df', ADM.df)) renderAdmin(); }
 function clearDf() { ADM.df = { fecha_inicio: '', fecha_fin: '', id_categoria: '' }; renderAdmin(); }
 async function dashHtml() {
-  const [{ tablero: t }, al] = await Promise.all([api('/admin/tablero' + qs(ADM.df)), api('/admin/alertas')]);
+  const [{ tablero: t }, { informe: v }, al] = await Promise.all([api('/admin/tablero' + qs(ADM.df)), api('/admin/informes/ventas' + qs(ADM.df)), api('/admin/alertas')]);
   ADM.al = { lista: al.alertas, umbral: al.umbral_existencias_bajas, mensaje: al.mensaje, filtro: 'todas', buscar: '', pag: 0 };
+  ADM.firma = firmaVentas(t);
+  vigilarCompras();
   return filtroBar('df', ADM.df, 'applyDf()', 'clearDf()') +
-    `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">${kpi('Ventas totales', money(t.total_ventas))}${kpi('Cantidad de pedidos', t.cantidad_pedidos)}${kpi('Unidades vendidas', t.unidades_vendidas)}${kpi('Productos activos', t.productos_activos)}${kpi('Categorías activas', t.categorias_activas)}${kpi('Clientes activos', t.clientes_activos)}</div>` +
-    `<div class="grid lg:grid-cols-2 gap-6">${topVendidosHtml(t.productos_mas_vendidos)}<div id="al-box" class="dash-panel bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5">${alertasHtml()}</div></div>`;
+    `<div id="dash-kpis">${kpisHtml(t)}</div>` +
+    `<div id="dash-chart" class="mb-6">${graficoVentasHtml(v, ADM.df)}</div>` +
+    `<div class="grid lg:grid-cols-2 gap-6"><div id="dash-top">${topVendidosHtml(t.productos_mas_vendidos)}</div><div id="al-box" class="dash-panel bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5">${alertasHtml()}</div></div>`;
+}
+const kpisHtml = (t) => `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">${kpi('Ventas totales', money(t.total_ventas))}${kpi('Cantidad de pedidos', t.cantidad_pedidos)}${kpi('Unidades vendidas', t.unidades_vendidas)}${kpi('Productos activos', t.productos_activos)}${kpi('Categorías activas', t.categorias_activas)}${kpi('Clientes activos', t.clientes_activos)}</div>`;
+const firmaVentas = (t) => `${t.cantidad_pedidos}|${t.total_ventas}|${t.unidades_vendidas}`;
+
+/* El gráfico se actualiza solo cuando hay una compra nueva: cada 10 s se consulta el tablero
+   y solo si cambió (pedidos, ventas o unidades) se vuelve a dibujar. No se guarda nada nuevo en la BD. */
+function vigilarCompras() {
+  clearInterval(ADM.timer);
+  ADM.timer = setInterval(async () => {
+    const enTablero = atab === 'dash' && $('dash-chart') && !$('view-admin').classList.contains('hidden');
+    if (!enTablero) { clearInterval(ADM.timer); return; }
+    if (document.hidden) return;
+    try {
+      const { tablero: t } = await api('/admin/tablero' + qs(ADM.df));
+      if (firmaVentas(t) === ADM.firma) return;
+      const [{ informe: v }, al] = await Promise.all([api('/admin/informes/ventas' + qs(ADM.df)), api('/admin/alertas')]);
+      ADM.firma = firmaVentas(t);
+      $('dash-kpis').innerHTML = kpisHtml(t);
+      $('dash-chart').innerHTML = graficoVentasHtml(v, ADM.df, true);
+      $('dash-top').innerHTML = topVendidosHtml(t.productos_mas_vendidos);
+      Object.assign(ADM.al, { lista: al.alertas, mensaje: al.mensaje });
+      pintarAlertas();
+      toast('Nueva compra registrada: tablero actualizado');
+    } catch (e) { /* se reintenta en la siguiente vuelta */ }
+  }, 10000);
+}
+
+/* ---------- Gráfico lineal de ventas por día (SVG, sin librerías) ---------- */
+const diaIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const diaCorto = (iso) => { const [, m, d] = iso.split('-'); return `${Number(d)} ${MESES[Number(m) - 1]}`; };
+const moneyCorto = (n) => (n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace('.', ',') + ' M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + ' mil' : '$' + n);
+/* Completa con 0 los días sin ventas, entre la primera venta (o la fecha inicial del filtro) y hoy (o la fecha final). Mínimo 7 días. */
+function serieDias(porDia, f) {
+  const mapa = {}; porDia.forEach((d) => { mapa[String(d.fecha).slice(0, 10)] = d; });
+  const hoy = diaIso(new Date());
+  let fin = f.fecha_fin || hoy; if (!f.fecha_fin && porDia.length) { const u = String(porDia[porDia.length - 1].fecha).slice(0, 10); if (u > fin) fin = u; }
+  let ini = f.fecha_inicio || (porDia.length ? String(porDia[0].fecha).slice(0, 10) : fin);
+  const d0 = new Date(ini + 'T00:00:00'), d1 = new Date(fin + 'T00:00:00');
+  if ((d1 - d0) / 864e5 < 6 && !f.fecha_inicio) d0.setTime(d1.getTime() - 6 * 864e5);
+  const out = [];
+  for (let d = new Date(d0); d <= d1 && out.length < 400; d.setDate(d.getDate() + 1)) {
+    const k = diaIso(d), x = mapa[k];
+    out.push({ fecha: k, ventas: x ? Number(x.ventas) : 0, pedidos: x ? Number(x.pedidos) : 0 });
+  }
+  return out;
+}
+function lineaSvg(serie) {
+  const W = 760, H = 260, L = 64, R = 18, T = 16, B = 34, w = W - L - R, h = H - T - B;
+  const mxv = Math.max(...serie.map((p) => p.ventas));
+  const paso = mxv ? Math.pow(10, Math.floor(Math.log10(mxv))) : 1;
+  const tope = mxv ? Math.ceil(mxv / paso) * paso : 100000;
+  const X = (i) => L + (serie.length === 1 ? w / 2 : (i * w) / (serie.length - 1));
+  const Y = (v) => T + h - (v / tope) * h;
+  const pts = serie.map((p, i) => `${X(i).toFixed(1)},${Y(p.ventas).toFixed(1)}`);
+  const lineasY = [0, 1, 2, 3, 4].map((k) => { const v = (tope * k) / 4, y = Y(v).toFixed(1); return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="ch-grid"/><text x="${L - 8}" y="${y}" dy="4" text-anchor="end" class="ch-txt">${moneyCorto(v)}</text>`; }).join('');
+  const cada = Math.max(1, Math.ceil(serie.length / 8));
+  const etiquetasX = serie.map((p, i) => (i % cada === 0 || i === serie.length - 1) && !(i !== serie.length - 1 && serie.length - 1 - i < cada / 2) ? `<text x="${X(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="ch-txt">${diaCorto(p.fecha)}</text>` : '').join('');
+  const puntos = serie.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.ventas).toFixed(1)}" r="${p.pedidos ? 4.5 : 2.5}" class="${p.pedidos ? 'ch-dot' : 'ch-dot0'}"><title>${diaCorto(p.fecha)}: ${money(p.ventas)} (${p.pedidos} ${p.pedidos === 1 ? 'pedido' : 'pedidos'})</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Gráfico lineal de ventas por día"><defs><linearGradient id="ch-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC63F" stop-opacity=".35"/><stop offset="1" stop-color="#8CC63F" stop-opacity="0"/></linearGradient></defs>${lineasY}
+    <polygon points="${X(0).toFixed(1)},${T + h} ${pts.join(' ')} ${X(serie.length - 1).toFixed(1)},${T + h}" fill="url(#ch-area)"/>
+    <polyline points="${pts.join(' ')}" class="ch-line"/>${puntos}${etiquetasX}</svg>`;
+}
+function graficoVentasHtml(v, f, nuevo = false, vivo = true) {
+  const serie = serieDias(v.ventas_por_dia || [], f);
+  const conVentas = serie.filter((p) => p.pedidos).length;
+  const hora = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return `<div class="dash-panel bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 ${nuevo ? 'ch-flash' : ''}">
+    <div class="flex flex-wrap items-start justify-between gap-2 mb-2"><div><h3 class="font-bold">Gráfico lineal de ventas por día</h3><p class="text-[11px] text-gray-400">Valor vendido cada día (pedidos pagados). Pase el mouse sobre un punto para ver el detalle.</p></div>
+    ${vivo ? `<span class="ch-live text-[11px] font-bold"><span class="ch-pulse" aria-hidden="true"></span>Se actualiza solo con cada compra · ${hora}</span>` : ''}</div>
+    ${conVentas ? lineaSvg(serie) : '<p class="text-sm text-gray-400 py-16 text-center">No hay ventas para los filtros seleccionados</p>'}
+    <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-400 mt-2"><span>Total del periodo: <b class="ch-val">${money(v.total_ventas || 0)}</b></span><span>Pedidos: <b class="ch-val">${v.cantidad_pedidos || 0}</b></span><span>Días con ventas: <b class="ch-val">${conVentas} de ${serie.length}</b></span></div></div>`;
 }
 
 /* Productos más vendidos: ranking compacto (máx. 5 del backend), altura fija */
@@ -120,12 +195,12 @@ async function repHtml() {
   if (sub === 'ventas') {
     const { informe: r } = await api('/admin/informes/ventas' + qs(f));
     cuerpo = r.cantidad_pedidos
-      ? `<div class="grid sm:grid-cols-3 gap-4 mb-6">${kpi('Total ventas', money(r.total_ventas))}${kpi('Pedidos', r.cantidad_pedidos)}${kpi('Unidades vendidas', r.unidades_vendidas)}</div><div class="grid lg:grid-cols-2 gap-6">${box('Ventas por día', tbl(['Fecha', 'Pedidos', 'Ventas'], r.ventas_por_dia.map((d) => [d.fecha, d.pedidos, money(d.ventas)])))}${box('Gráfico', bars(r.ventas_por_dia.map((d) => [d.fecha, d.ventas]), money))}</div>`
+      ? `<div class="grid sm:grid-cols-3 gap-4 mb-6">${kpi('Total ventas', money(r.total_ventas))}${kpi('Pedidos', r.cantidad_pedidos)}${kpi('Unidades vendidas', r.unidades_vendidas)}</div><div>${box('Ventas por día', tbl(['Fecha', 'Pedidos', 'Ventas'], r.ventas_por_dia.map((d) => [d.fecha, d.pedidos, money(d.ventas)])))}</div><div class="mt-6">${graficoVentasHtml(r, f, false, false)}</div>`
       : vacio(r.mensaje);
   } else if (sub === 'top') {
     const { informe: r } = await api('/admin/informes/productos-mas-vendidos' + qs(f));
     cuerpo = r.productos.length
-      ? `<div class="grid lg:grid-cols-2 gap-6">${box('Productos más vendidos', tbl(['Producto', 'Categoría', 'Unidades', 'Total vendido'], r.productos.map((p) => [p.nombre_producto, p.nombre_categoria, p.unidades_vendidas, money(p.total_vendido)])))}${box('Gráfico', bars(r.productos.map((p) => [p.nombre_producto, p.unidades_vendidas]), uds))}</div>`
+      ? `<div class="grid lg:grid-cols-2 gap-6">${box('Productos más vendidos', tbl(['Producto', 'Categoría', 'Unidades', 'Total vendido'], r.productos.map((p) => [p.nombre_producto, p.nombre_categoria, p.unidades_vendidas, money(p.total_vendido)])))}${box('Gráfico de barras: unidades vendidas', bars(r.productos.map((p) => [p.nombre_producto, p.unidades_vendidas]), uds))}</div>`
       : vacio(r.mensaje);
   } else {
     const { informe: r } = await api('/admin/informes/pedidos' + qs(f));

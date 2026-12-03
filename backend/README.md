@@ -26,7 +26,7 @@ frontend/                     # la tienda web (se abre en http://localhost:3000)
     ├── legal.js              # términos y condiciones y política de datos (habeas data)
     ├── tienda.js             # catálogo, carrito, cuenta, pago, pedidos y factura
     ├── admin.js              # tablero, informes, productos, categorías y usuarios
-    └── diseno.js             # bici 3D de la portada (Three.js), animaciones y botones subir/bajar
+    └── diseno.js             # portada, filtros laterales, pantalla de carga y botones subir/bajar
 sql/                          # está afuera de backend/
 └── bikestore_completo.sql    # crea la base de datos y la llena con todos los datos
 backend/
@@ -193,6 +193,9 @@ Consejo: es más cómodo tener dos variables, `token_admin` y `token_cliente`, p
 
 El tablero y los informes se pueden filtrar así: `?fecha_inicio=2026-01-01&fecha_fin=2026-12-31&id_categoria=1`.
 
+- El tablero del panel muestra un **gráfico lineal de ventas por día** que se actualiza solo cuando hay una compra nueva (el navegador consulta `/admin/tablero` cada 10 s y redibuja solo si cambiaron los pedidos o las ventas). No se creó ninguna tabla: todo sale de `pedido`, `contiene` y `pago_simulado`.
+- Los archivos exportados (`bikestore-<tipo>-<fecha>.xlsx|pdf`) traen encabezado de la tienda, filtros usados, resumen, columnas con nombres claros, valores en pesos y fechas dd/mm/aaaa y fila de total. El PDF de ventas incluye el gráfico lineal.
+
 ### 4.3 Orden en que hicimos las pruebas (puede copiar los bodies)
 
 **A. Registro y login**
@@ -204,7 +207,7 @@ El tablero y los informes se pueden filtrar así: `?fecha_inicio=2026-01-01&fech
 { "nombre_usuario": "Ana Pérez", "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*", "id_pregunta": 1, "respuesta_usuario": "Rocky" }
 ```
 
-   Debe responder 201. También pruebe los errores: correo repetido da 409, contraseña "abc" da 400 y campos vacíos da 400.
+   Debe responder 201. También pruebe los errores: correo repetido da 409, contraseña "abc" da 400, contraseña de más de 64 caracteres da 400 y campos vacíos da 400. La contraseña debe tener **entre 8 y 64 caracteres** (máx. 72 bytes, el límite de bcrypt) con mayúscula, minúscula, número y carácter especial; el formulario no deja escribir más de 64.
 
 3. `POST {{base_url}}/auth/login` con `{ "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*" }`. Guarde `json.token` en `token_cliente`. En la respuesta sale `redireccion: "/catalogo"`.
 4. Haga login con el admin: `{ "correo_usuario": "admin@bikestore.com", "password_usuario": "Admin123*" }` y guarde el token en `token_admin`. Aquí sale `redireccion: "/admin/tablero"`.
@@ -291,7 +294,7 @@ Con el servidor prendido, en otra terminal dentro de `backend/`:
 npm run test:api
 ```
 
-Hace 102 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez.
+Hace 103 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría `Cat<número>` y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
 
 Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
 

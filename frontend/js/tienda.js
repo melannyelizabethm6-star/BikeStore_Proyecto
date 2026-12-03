@@ -55,7 +55,7 @@ const stockTxt = (n) => (n <= 0 ? 'Sin unidades disponibles' : n + (n === 1 ? ' 
 function card(p) {
   const s = p.cantidad_stock, o = s <= 0, l = !o && s <= LOW;
   const n = esc(p.nombre_producto), id = p.id_producto;
-  return `<article class="product-card pc2"><button type="button" class="pc-media" onclick="openProductModal(${id})" aria-label="Ver detalles de ${n}"><img loading="lazy" src="${esc(assetUrl(p.imagen_url, p.nombre_categoria))}" alt="${n}" class="pc-img ${o ? 'opacity-40' : ''}"><span class="pc-shine" aria-hidden="true"></span><span class="pc-badge ${o ? 'out' : l ? 'low' : 'ok'}">${o ? 'Agotado' : l ? 'Quedan ' + s : 'Disponible'}</span></button><div class="pc-body"><span class="pc-cat">${esc(p.nombre_categoria)}</span><h3 class="pc-title line-clamp-2"><button type="button" onclick="openProductModal(${id})">${n}</button></h3><div class="pc-price">${money(p.precio_producto)}</div><p class="pc-stock ${o ? 'out' : l ? 'low' : ''}">${stockTxt(s)}</p><div class="pc-actions"><button ${o ? 'disabled' : ''} onclick="addToCart(${id},1,this)" class="btn-primary btn-sm">Agregar al carrito</button><button type="button" onclick="openProductModal(${id})" class="pc-more">Ver detalles</button></div></div></article>`;
+  return `<article class="product-card pc2"><button type="button" class="pc-media" onclick="openProductModal(${id})" aria-label="Ver detalles de ${n}"><img loading="lazy" src="${esc(assetUrl(p.imagen_url, p.nombre_categoria))}" alt="${n}" class="pc-img ${o ? 'opacity-40' : ''}"><span class="pc-shine" aria-hidden="true"></span><span class="pc-badge ${o ? 'out' : l ? 'low' : 'ok'}">${o ? 'Agotado' : l ? 'Quedan ' + s : 'Disponible'}</span></button><div class="pc-body"><span class="pc-cat">${esc(p.nombre_categoria)}</span><h3 class="pc-title line-clamp-2"><button type="button" onclick="openProductModal(${id})">${n}</button></h3><div class="pc-price">${money(p.precio_producto)}</div><p class="pc-stock ${o ? 'out' : l ? 'low' : ''}">${stockTxt(s)}</p><div class="pc-actions"><button ${o ? 'disabled' : ''} onclick="addToCart(${id},1,this)" class="btn-primary btn-sm">Agregar al carrito</button></div></div></article>`;
 }
 const vacioHtml = (txt, boton = '') => `<div class="col-span-full py-12 text-center"><p class="text-gray-300 font-semibold">${txt}</p>${boton}</div>`;
 
@@ -258,8 +258,9 @@ function toggleCartDrawer(open) {
 /* ====================== Cuenta: registro, login, recuperación (HU 01–03) ====================== */
 // Autorización de datos personales (Ley 1581 de 2012, art. 9): casilla obligatoria, sin marcar por defecto
 const ACEPTA_HTML = `<div class="mb-4"><label class="flex items-start gap-2 text-xs text-gray-300 cursor-pointer"><input id="a-acepta" type="checkbox" class="mt-0.5 w-4 h-4 shrink-0 accent-orange-500"><span>He leído y acepto los <button type="button" onclick="openLegal('terminos')" class="text-brand-teal underline">Términos y condiciones</button> y autorizo el tratamiento de mis datos personales según la <button type="button" onclick="openLegal('privacidad')" class="text-brand-teal underline">Política de tratamiento de datos</button> (Ley 1581 de 2012).</span></label><p id="a-acepta-err" class="field-err" aria-live="polite"></p></div>`;
-const pwOk = (p) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(p);
-const PW_HELP = 'Mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial.';
+const pwOk = (p) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,64}$/.test(p) && new TextEncoder().encode(p).length <= 72;
+const PW_HELP = 'Entre 8 y 64 caracteres, con mayúscula, minúscula, número y carácter especial.';
+const pwLargo = (p) => p.length > 64 || new TextEncoder().encode(p).length > 72;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function updateNav() {
@@ -285,11 +286,11 @@ async function openAuth(mode = 'login', co = false) {
     login: ['Iniciar sesión', 'Ingrese con su correo electrónico y contraseña.',
       inp('a-email', 'Correo electrónico', 'email', 'correo@ejemplo.com', 'autocomplete="email"') + inp('a-pass', 'Contraseña', 'password', '', 'autocomplete="current-password"'), 'Entrar'],
     register: ['Crear cuenta', 'Todos los campos son obligatorios.',
-      inp('a-name', 'Nombre', 'text', '', 'autocomplete="name" maxlength="100"') + inp('a-email', 'Correo electrónico', 'email', 'correo@ejemplo.com', 'autocomplete="email" maxlength="120"') + inp('a-pass', 'Contraseña', 'password', '', 'autocomplete="new-password"', PW_HELP) + inp('a-pass2', 'Confirmar contraseña', 'password', '', 'autocomplete="new-password"') + sel('a-q', 'Pregunta personal', '<option value="">Seleccione una pregunta</option>' + preguntas) + inp('a-ans', 'Respuesta a la pregunta personal', 'text', '', 'autocomplete="off"', 'Mínimo 3 caracteres. No distingue mayúsculas ni espacios al inicio o al final.') + ACEPTA_HTML, 'Registrarme'],
+      inp('a-name', 'Nombre', 'text', '', 'autocomplete="name" maxlength="100"') + inp('a-email', 'Correo electrónico', 'email', 'correo@ejemplo.com', 'autocomplete="email" maxlength="120"') + inp('a-pass', 'Contraseña', 'password', '', 'autocomplete="new-password" maxlength="64"', PW_HELP) + inp('a-pass2', 'Confirmar contraseña', 'password', '', 'autocomplete="new-password" maxlength="64"') + sel('a-q', 'Pregunta personal', '<option value="">Seleccione una pregunta</option>' + preguntas) + inp('a-ans', 'Respuesta a la pregunta personal', 'text', '', 'autocomplete="off"', 'Mínimo 3 caracteres. No distingue mayúsculas ni espacios al inicio o al final.') + ACEPTA_HTML, 'Registrarme'],
     recover: ['Recuperar contraseña', 'Paso 1 de 2: ingrese su correo registrado.',
       inp('a-email', 'Correo electrónico', 'email', 'correo@ejemplo.com', 'autocomplete="email"'), 'Continuar'],
     recover2: ['Recuperar contraseña', 'Paso 2 de 2: responda su pregunta personal y defina una nueva contraseña.',
-      `<p class="text-xs font-semibold text-gray-300 mb-1">Su pregunta personal</p><p class="mb-3 px-3 py-2.5 rounded-xl border border-gray-700 text-sm font-semibold">${esc(rec.pregunta)}</p>` + (rec.token ? '<p class="ok-note">✔ Respuesta verificada. Defina su nueva contraseña.</p>' : inp('a-ans', 'Respuesta', 'text', '', 'autocomplete="off"')) + inp('a-pass', 'Nueva contraseña', 'password', '', 'autocomplete="new-password"', PW_HELP) + inp('a-pass2', 'Confirmar nueva contraseña', 'password', '', 'autocomplete="new-password"'), 'Restablecer contraseña']
+      `<p class="text-xs font-semibold text-gray-300 mb-1">Su pregunta personal</p><p class="mb-3 px-3 py-2.5 rounded-xl border border-gray-700 text-sm font-semibold">${esc(rec.pregunta)}</p>` + (rec.token ? '<p class="ok-note">✔ Respuesta verificada. Defina su nueva contraseña.</p>' : inp('a-ans', 'Respuesta', 'text', '', 'autocomplete="off"')) + inp('a-pass', 'Nueva contraseña', 'password', '', 'autocomplete="new-password" maxlength="64"', PW_HELP) + inp('a-pass2', 'Confirmar nueva contraseña', 'password', '', 'autocomplete="new-password" maxlength="64"'), 'Restablecer contraseña']
   }[mode];
   const note = authNote ? `<p role="status" class="ok-note">✔ ${esc(authNote)}</p>` : ''; authNote = '';
   const lk = (t, a) => `<button type="button" onclick="${a}" class="underline underline-offset-2 hover:text-white">${t}</button>`;
@@ -305,7 +306,8 @@ async function authSubmit(e, mode) {
       if (mode === 'register') {
         if (faltan(['a-name', 'a-email', 'a-pass', 'a-pass2', 'a-q', 'a-ans'])) return;
         if (!EMAIL_RE.test(em)) return ferr('a-email', 'El correo electrónico no tiene un formato válido');
-        if (!pwOk(pw)) return ferr('a-pass', 'La contraseña debe tener mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial');
+        if (pwLargo(pw)) return ferr('a-pass', 'La contraseña puede tener máximo 64 caracteres');
+        if (!pwOk(pw)) return ferr('a-pass', 'La contraseña debe tener entre 8 y 64 caracteres, con mayúscula, minúscula, número y carácter especial');
         if (pw !== val('a-pass2')) return ferr('a-pass2', 'Las contraseñas no coinciden');
         if (val('a-ans').trim().length < 3) return ferr('a-ans', 'La respuesta a la pregunta personal debe tener mínimo 3 caracteres');
         if (!$('a-acepta').checked) return ferr('a-acepta', 'Debe aceptar los Términos y condiciones y autorizar el tratamiento de sus datos para crear la cuenta');
@@ -323,7 +325,8 @@ async function authSubmit(e, mode) {
       }
       if (mode === 'recover2') {
         if (faltan(rec.token ? ['a-pass', 'a-pass2'] : ['a-ans', 'a-pass', 'a-pass2'])) return;
-        if (!pwOk(pw)) return ferr('a-pass', 'La contraseña debe tener mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial');
+        if (pwLargo(pw)) return ferr('a-pass', 'La contraseña puede tener máximo 64 caracteres');
+        if (!pwOk(pw)) return ferr('a-pass', 'La contraseña debe tener entre 8 y 64 caracteres, con mayúscula, minúscula, número y carácter especial');
         if (pw !== val('a-pass2')) return ferr('a-pass2', 'Las contraseñas no coinciden');
         if (!rec.token) {
           try {
