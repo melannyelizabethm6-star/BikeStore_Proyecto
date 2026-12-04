@@ -269,7 +269,7 @@ En Ramcrack: método POST, URL `{{base_url}}/admin/productos`, Auth Bearer con `
 - El campo de la foto tiene que llamarse `imagen_producto`. Solo acepta JPG o PNG de máximo 5 MB (eso se cambia con `MAX_IMAGE_MB`).
 - En la respuesta sale `imagen_url`, por ejemplo `/uploads/productos/1700000000-123.png`. La puede abrir en el navegador con `http://localhost:3000/uploads/productos/...`.
 - Para editar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar. Si manda una foto nueva en `imagen_producto`, la anterior se borra. Las fotos `ejemplo-*` y `seed-*` no se borran porque varios productos las usan.
-- Errores que se deben probar: precio 0 da 400, cantidad negativa da 400, cantidad mayor a 9.999 da 400, nombre repetido da 409, una imagen GIF da 400 y crear sin imagen da 400.
+- Errores que se deben probar: precio 0 da 400, precio mayor a 99.999.999,99 o con más de 2 decimales da 400, cantidad negativa da 400, cantidad mayor a 9.999 da 400, nombre repetido da 409, una imagen GIF da 400 y crear sin imagen da 400.
 - Para inactivar y activar: `PATCH /admin/productos/7/inactivar` y `/activar`. No se puede activar si su categoría está inactiva. Un producto inactivo ya no sale en el catálogo.
 
 ### 4.5 Validar respuestas en Ramcrack (pestaña Tests)
@@ -294,7 +294,7 @@ Con el servidor prendido, en otra terminal dentro de `backend/`:
 npm run test:api
 ```
 
-Hace 103 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría `Cat<número>` y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
+Hace 105 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría `Cat<número>` y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
 
 Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
 
@@ -303,7 +303,7 @@ Las reglas del negocio están separadas en `src/services/`, entonces cada una se
 1. `carrito.id_usuario` es un índice normal y no UNIQUE (lo confirmamos el 27/11/2026). Un usuario puede tener varios carritos con el tiempo, uno por cada compra, pero solo uno activo (sin pedido). Ese carrito se queda guardado aunque el cliente cierre sesión. Esto también quedó corregido en el diccionario (campo `carrito.id_usuario` y RN-05).
 2. La factura no tiene tabla propia porque el ER no la tiene. Se arma a partir del pedido (`FAC-000001`) y se puede ver en JSON y en PDF.
 3. Solo hay dos métodos de pago: tarjeta de crédito o débito y Nequi. Quitamos PSE (confirmado el 27/11/2026). Los datos de pago se revisan pero no se guardan, y el rechazo se simula con un número terminado en `0000`. Está en el diccionario (dominio de `nombre_metodo` y RN-09).
-4. Las existencias de un producto van de 0 a 9.999 unidades (entero). Un producto tiene pocas existencias cuando le quedan 5 o menos (`STOCK_BAJO_UMBRAL`, confirmado el 27/11/2026, RN-14). Además siempre tiene que haber un administrador activo y no se puede inactivar una categoría que tenga productos activos.
+4. Las existencias de un producto van de 0 a 9.999 unidades (entero). El precio va de 0,01 a 99.999.999,99 COP con máximo 2 decimales (lo que cabe en `DECIMAL(10,2)`); el formulario y la API muestran "El precio máximo permitido es $99.999.999,99". Un producto tiene pocas existencias cuando le quedan 5 o menos (`STOCK_BAJO_UMBRAL`, confirmado el 27/11/2026, RN-14). Además siempre tiene que haber un administrador activo y no se puede inactivar una categoría que tenga productos activos.
 5. `subtotal`, `disponibilidad`, las alertas y los informes se calculan cuando se piden y no se guardan. `total_carrito` sí se guarda.
 
 ## 7. Problemas comunes

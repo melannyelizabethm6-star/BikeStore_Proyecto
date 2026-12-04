@@ -142,6 +142,8 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
 
   console.log('\n[Admin: productos con imagen HU 07/09/10/20]');
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 0, cantidad_stock: 5, id_categoria: idCat }) }); check('precio 0 rechazado 400', r.status === 400);
+  r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 100000000, cantidad_stock: 5, id_categoria: idCat }) }); check('precio sobre 99.999.999,99 rechazado 400', r.status === 400 && /máximo permitido/.test(r.data.message));
+  r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 10.001, cantidad_stock: 5, id_categoria: idCat }) }); check('precio con 3 decimales rechazado 400', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 10000, cantidad_stock: -1, id_categoria: idCat }) }); check('cantidad negativa rechazada 400', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 10000, cantidad_stock: 5, id_categoria: idCat }, 'doc.gif', 'image/gif') }); check('formato GIF rechazado 400', r.status === 400);
   const f0 = new FormData(); ['nombre_producto', 'descripcion_producto', 'precio_producto', 'cantidad_stock', 'id_categoria'].forEach((k, i) => f0.append(k, [`P${sufijo}`, 'd', 10, 1, idCat][i]));

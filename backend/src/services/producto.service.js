@@ -4,6 +4,7 @@ const { MSG_INCOMPLETO, esVacio } = require('../utils/validators');
 const { productoPublico } = require('../utils/format');
 
 const STOCK_MAX = 9999; // tope de existencias por producto
+const PRECIO_MAX = 99999999.99; // tope de precio_producto DECIMAL(10,2)
 
 const BASE = `SELECT p.*, c.nombre_categoria, c.estado_categoria
                 FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria`;
@@ -37,7 +38,12 @@ function validarCampos({ nombre_producto, descripcion_producto, precio_producto,
     if (esVacio(descripcion_producto)) throw new AppError(MSG_INCOMPLETO, 400);
     if (String(descripcion_producto).trim().length > 500) throw new AppError('La descripción admite máximo 500 caracteres', 400);
   }
-  if (precio_producto !== undefined && !(Number(precio_producto) > 0)) throw new AppError('El precio debe ser mayor que cero', 400);
+  if (precio_producto !== undefined) {
+    const p = Number(precio_producto);
+    if (!(p > 0)) throw new AppError('El precio debe ser mayor que cero', 400);
+    if (p > PRECIO_MAX) throw new AppError('El precio máximo permitido es $99.999.999,99', 400);
+    if (Math.abs(p * 100 - Math.round(p * 100)) > 1e-6) throw new AppError('El precio admite máximo 2 decimales', 400);
+  }
   if (cantidad_stock !== undefined) {
     const n = Number(cantidad_stock);
     if (!Number.isInteger(n) || n < 0) throw new AppError('La cantidad no puede ser negativa y debe ser un número entero', 400);
