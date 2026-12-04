@@ -211,6 +211,9 @@ async function repHtml() {
   return barra + filtroBar('ir', ADM.ir, 'applyIr()', 'clearIr()') + cuerpo;
 }
 async function exportRep(formato, btn) {
+  // Se exporta con las fechas que están en pantalla; si el rango es inválido no se genera archivo
+  if (!leerFiltro('ir', ADM.ir)) return;
+  $('ir-err').textContent = '';
   await conCarga(btn, async () => {
     try {
       const r = await api('/admin/informes/exportar' + qs({ tipo: TIPOS[ADM.ir.sub], formato, ...soloFiltros(ADM.ir) }), { raw: true });
