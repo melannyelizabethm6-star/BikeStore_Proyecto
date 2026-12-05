@@ -62,7 +62,7 @@ function inp(id, l, t = 'text', ph = '', x = '', help = '') {
   const lb = `<label class="block text-xs font-semibold text-gray-300 mb-1" for="${id}">${l}</label>`;
   const h = help ? `<p id="${id}-help" class="text-[11px] text-gray-400 mt-1">${help}</p>` : '';
   if (t === 'password') {
-    return `<div class="mb-3">${lb}<div class="relative"><input id="${id}" type="password" placeholder="${ph}" ${x} class="${IC} pr-12"><button type="button" onclick="togglePass('${id}',this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-gray-400 hover:text-white rounded-lg">${EYE}</button></div>${h}${slot(id)}</div>`;
+    return `<div class="mb-3">${lb}<div class="relative"><input id="${id}" type="password" placeholder="${ph}" ${x} class="${IC} pr-12"><button type="button" onclick="togglePass('${id}',this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute inset-y-0 right-1 my-auto h-9 w-9 flex items-center justify-center text-gray-400 hover:text-white rounded-lg">${EYE}</button></div>${h}${slot(id)}</div>`;
   }
   return `<div class="mb-3">${lb}<input id="${id}" type="${t}" placeholder="${ph}" ${x} class="${IC}">${h}${slot(id)}</div>`;
 }

@@ -190,7 +190,7 @@ function subIr(k) { ADM.ir.sub = k; renderAdmin(); }
 async function repHtml() {
   const f = soloFiltros(ADM.ir), sub = ADM.ir.sub;
   const subs = [['ventas', 'Ventas'], ['top', 'Productos más vendidos'], ['pedidos', 'Pedidos']];
-  const barra = `<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div class="flex flex-wrap gap-2">${subs.map(([k, l]) => `<button onclick="subIr('${k}')" aria-pressed="${sub === k}" class="px-3 py-2 rounded-lg text-xs font-bold ${sub === k ? 'bg-gray-700 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}">${l}</button>`).join('')}</div><div class="flex gap-2"><button onclick="exportRep('excel',this)" class="px-4 py-2 bg-brand-teal text-black text-xs font-bold rounded-xl">Exportar a Excel</button><button onclick="exportRep('pdf',this)" class="px-4 py-2 border border-gray-700 hover:bg-gray-800 text-xs font-bold rounded-xl">Exportar a PDF</button></div></div>`;
+  const barra = `<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div class="flex flex-wrap gap-2">${subs.map(([k, l]) => `<button onclick="subIr('${k}')" aria-pressed="${sub === k}" class="px-3 py-2 rounded-lg text-xs font-bold ${sub === k ? 'bg-gray-900 text-white ring-2 ring-inset ring-brand-teal' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}">${l}</button>`).join('')}</div><div class="flex gap-2"><button onclick="exportRep('excel',this)" class="px-4 py-2 bg-brand-teal text-black text-xs font-bold rounded-xl">Exportar a Excel</button><button onclick="exportRep('pdf',this)" class="px-4 py-2 border border-gray-700 hover:bg-gray-800 text-xs font-bold rounded-xl">Exportar a PDF</button></div></div>`;
   let cuerpo;
   if (sub === 'ventas') {
     const { informe: r } = await api('/admin/informes/ventas' + qs(f));
