@@ -460,3 +460,7 @@ html.dark [aria-invalid="true"]:focus { box-shadow:inset 0 0 0 1px #f87171 !impo
 @keyframes ld-sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes ld-barra{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.ld-logo,.ld-svg,.ld-ring,.ld-name,.ld-bar,.ld-bar i,.ld-txt{animation:none}}
+
+/* Panel de administración y Mis pedidos: ocupan al menos toda la pantalla, así al entrar
+   (o mientras cargan los datos) el pie de página no aparece por unos segundos */
+#view-admin, #view-orders { min-height: 100vh; min-height: 100dvh; }
