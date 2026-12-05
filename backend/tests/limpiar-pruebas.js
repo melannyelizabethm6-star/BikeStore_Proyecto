@@ -39,7 +39,7 @@ async function limpiarPruebas() {
     await cn.commit();
     prods.forEach((p) => { // imágenes subidas por la prueba (nunca las de ejemplo ni las seed-)
       const f = path.basename(p.imagen_producto || '');
-      if (f && !/^(ejemplo|seed)-/.test(f)) fs.rmSync(path.join(__dirname, '..', 'uploads', 'productos', f), { force: true });
+      if (f && !/^https?:/i.test(p.imagen_producto) && !/^(ejemplo|seed)-/.test(f)) fs.rmSync(path.join(__dirname, '..', 'uploads', 'productos', f), { force: true });
     });
     return { pedidos: pedidos.length, usuarios: usu.affectedRows, productos: prods.length, categorias: cat.affectedRows };
   } catch (e) { await cn.rollback(); throw e; } finally { cn.release(); }

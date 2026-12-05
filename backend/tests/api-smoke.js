@@ -23,7 +23,7 @@ function check(nombre, cond, extra = '') {
 const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   const f = new FormData();
   Object.entries(campos).forEach(([k, v]) => f.append(k, String(v)));
-  const p = path.join(__dirname, '..', 'uploads', 'productos', 'ejemplo-casco.png');
+  const p = path.join(__dirname, '..', '..', 'frontend', 'img', 'productos', 'ejemplo-casco.png');
   f.append('imagen_producto', new Blob([fs.readFileSync(p)], { type: mime }), archivo);
   return f;
 };
@@ -41,6 +41,9 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('GET', '/catalogo?orden=precio_desc'); check('orden precio_desc', r.data.productos[0].precio_producto >= r.data.productos[1].precio_producto);
   r = await call('GET', '/catalogo?categoria=2'); check('filtro por categoría', r.data.productos.every((p) => p.id_categoria === 2));
   r = await call('GET', '/catalogo?buscar=zzzzz'); check('búsqueda sin resultados', r.status === 200 && r.data.total === 0);
+  r = await call('GET', '/catalogo?buscar=_'); check('búsqueda con _ o % no actúa como comodín', r.status === 200 && r.data.total === 0);
+  r = await call('GET', '/catalogo?orden=precio_asc');
+  check('orden por precio con empate por nombre', r.data.productos.every((p, i, a) => !i || Number(a[i - 1].precio_producto) < Number(p.precio_producto) || (Number(a[i - 1].precio_producto) === Number(p.precio_producto) && a[i - 1].nombre_producto.localeCompare(p.nombre_producto) <= 0)));
   r = await call('GET', '/catalogo/categorias'); check('categorías activas', r.data.categorias.length >= 1);
   const idDetalle = (await call('GET', '/catalogo')).data.productos[0].id_producto; // cualquier producto activo
   r = await call('GET', `/catalogo/${idDetalle}`); check('detalle de producto', r.status === 200 && r.data.producto.id_producto === idDetalle);
@@ -131,6 +134,15 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   await call('POST', '/carrito/items', { token: tc, body: { id_producto: 6, cantidad: 1 } });
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 1, direccion_envio: 'Carrera 5 # 6-7', numero_tarjeta: '4111 1111 1111 1111', nombre_titular: 'Cliente Prueba', fecha_vencimiento: '12/39', codigo_seguridad: '123' } });
   check('segundo pedido (tarjeta) con otro número', r.status === 201 && r.data.pedido.numero_pedido !== numero, JSON.stringify(r.data));
+  // pago doble al mismo tiempo y cambio de cantidad mientras se paga: solo un pedido, carrito pagado intacto (RN-08)
+  await call('POST', '/carrito/items', { token: tc, body: { id_producto: 6, cantidad: 1 } });
+  const nequi = { id_metodo_pago: 2, direccion_envio: 'Calle 1 # 2-3', numero_celular: '3001234567' };
+  const dobles = await Promise.all([call('POST', '/pedidos/pagar', { token: tc, body: nequi }), call('POST', '/pedidos/pagar', { token: tc, body: nequi }), call('PUT', '/carrito/items/6', { token: tc, body: { cantidad: 2 } })]);
+  const pagos = dobles.slice(0, 2).map((x) => x.status).sort().join(',');
+  check('pago doble simultáneo: uno 201 y otro 409', pagos === '201,409', pagos);
+  const pagado = dobles.find((x) => x.status === 201).data.pedido;
+  r = await call('GET', `/pedidos/${pagado.numero_pedido}`, { token: tc });
+  check('pedido pagado no cambia (total = valor pagado)', r.data.pedido.total === r.data.pedido.pago.valor_pago && r.data.pedido.items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 0) === r.data.pedido.total, JSON.stringify(r.data.pedido));
 
   console.log('\n[Admin: categorías HU 19]');
   r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('crear categoría no permitido 403', r.status === 403, JSON.stringify(r.data));
@@ -161,6 +173,18 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, form: imgForm({ precio_producto: 120000, cantidad_stock: 2 }) });
   check('actualizar producto y reemplazar imagen', r.status === 200 && r.data.producto.precio_producto === 120000 && r.data.producto.imagen_producto !== img1);
   check('imagen anterior eliminada', !fs.existsSync(path.join(__dirname, '..', img1)));
+  // Imagen por enlace (https) en vez de archivo
+  const URL_IMG = 'https://cdn.shopify.com/s/files/1/0286/1214/files/RD0013.jpg';
+  const img2 = r.data.producto.imagen_producto;
+  r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { imagen_enlace: 'http://ejemplo.com/a.jpg' } }); check('enlace sin https rechazado 400', r.status === 400 && /https/.test(r.data.message));
+  r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { imagen_enlace: 'https://' + 'a'.repeat(260) + '.jpg' } }); check('enlace de más de 255 caracteres 400', r.status === 400);
+  r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, form: imgForm({ imagen_enlace: URL_IMG }) }); check('enlace y archivo a la vez 400', r.status === 400 && /solo una opción/.test(r.data.message));
+  r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { imagen_enlace: URL_IMG } });
+  check('actualizar imagen con enlace https', r.status === 200 && r.data.producto.imagen_producto === URL_IMG && r.data.producto.imagen_url === URL_IMG, JSON.stringify(r.data));
+  check('archivo anterior eliminado al pasar a enlace', !fs.existsSync(path.join(__dirname, '..', img2)));
+  const fl = new FormData(); Object.entries({ nombre_producto: `P${sufijo}`, descripcion_producto: 'Prueba enlace', precio_producto: 99000, cantidad_stock: 1, id_categoria: idCat, imagen_enlace: URL_IMG }).forEach(([k, v]) => fl.append(k, String(v)));
+  r = await call('POST', '/admin/productos', { token: ta, form: fl }); check('crear producto con enlace de imagen 201', r.status === 201 && r.data.producto.imagen_producto === URL_IMG, JSON.stringify(r.data));
+  if (r.status === 201) await call('PATCH', `/admin/productos/${r.data.producto.id_producto}/inactivar`, { token: ta });
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { precio_producto: -5 } }); check('actualizar con precio negativo 400', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `P${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 100000, cantidad_stock: 1, id_categoria: 1 }) });
   check('bicicleta bajo $150.000 rechazada 400', r.status === 400 && /mínimo para Bicicletas es \$150\.000/.test(r.data.message), JSON.stringify(r.data));

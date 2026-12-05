@@ -12,6 +12,14 @@ async function carritoActivo(idUsuario, conn = null) {
   return c || null;
 }
 
+// Bloquea el carrito dentro de la transacción y confirma que sigue activo (sin pedido).
+// Así un pago y un cambio al mismo tiempo no dejan un pedido pagado con otras cantidades (RN-08).
+async function bloquearActivo(conn, idCarrito) {
+  await conn.query('SELECT id_carrito FROM carrito WHERE id_carrito = ? FOR UPDATE', [idCarrito]);
+  const [[ped]] = await conn.query('SELECT numero_pedido FROM pedido WHERE id_carrito = ?', [idCarrito]);
+  if (ped) throw new AppError('Este carrito ya fue pagado y no se puede modificar. Actualice la página', 409);
+}
+
 async function recalcular(conn, idCarrito) {
   await conn.query(
     `UPDATE carrito SET total_carrito = COALESCE((SELECT SUM(cantidad * precio_unitario) FROM contiene WHERE id_carrito = ?), 0)
@@ -64,7 +72,7 @@ async function agregar(idUsuario, { id_producto, cantidad = 1 }) {
     if (!c) {
       const [r] = await conn.query('INSERT INTO carrito (id_usuario) VALUES (?)', [idUsuario]);
       c = { id_carrito: r.insertId };
-    }
+    } else await bloquearActivo(conn, c.id_carrito);
     const [[linea]] = await conn.query('SELECT cantidad FROM contiene WHERE id_carrito = ? AND id_producto = ?', [c.id_carrito, idP]);
     const nueva = (linea ? linea.cantidad : 0) + cant;
     if (nueva > p.cantidad_stock) {
@@ -93,6 +101,7 @@ async function modificar(idUsuario, idProducto, { cantidad }) {
     throw new AppError(`La cantidad solicitada supera las existencias (disponibles: ${p.cantidad_stock}). Se conserva la cantidad anterior (${linea.cantidad})`, 409);
   }
   await withTransaction(async (conn) => {
+    await bloquearActivo(conn, c.id_carrito);
     await conn.query('UPDATE contiene SET cantidad = ? WHERE id_carrito = ? AND id_producto = ?', [cant, c.id_carrito, idP]);
     await recalcular(conn, c.id_carrito);
   });
@@ -106,10 +115,11 @@ async function eliminar(idUsuario, idProducto) {
   const [linea] = await query('SELECT 1 FROM contiene WHERE id_carrito = ? AND id_producto = ?', [c.id_carrito, idP]);
   if (!linea) throw new AppError('El producto no está en su carrito', 404);
   await withTransaction(async (conn) => {
+    await bloquearActivo(conn, c.id_carrito);
     await conn.query('DELETE FROM contiene WHERE id_carrito = ? AND id_producto = ?', [c.id_carrito, idP]);
     await recalcular(conn, c.id_carrito);
   });
   return ver(idUsuario);
 }
 
-module.exports = { carritoActivo, ver, agregar, modificar, eliminar };
+module.exports = { carritoActivo, bloquearActivo, ver, agregar, modificar, eliminar };

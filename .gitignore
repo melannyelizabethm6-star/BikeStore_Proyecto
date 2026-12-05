@@ -20,10 +20,17 @@ credentials*.json
 .thunder-client/
 *.http-env.json
 
-# --- Claude / asistentes de IA ---
+# --- Claude / asistentes de IA (instrucciones, memoria, sesiones y configuración) ---
 CLAUDE.md
+**/CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.local.md
 .claude/
 **/.claude/
+.claude*
+**/.claude*
+.mcp.json
+**/.mcp.json
 
 # --- Dependencias y compilados ---
 node_modules/
@@ -42,11 +49,10 @@ logs/
 *.dump
 backups/
 
-# --- Imágenes subidas por los usuarios en ejecución (se quedan en el servidor) ---
-# Se versionan solo las de ejemplo y las fotos de los datos de prueba.
+# --- Imágenes subidas por el administrador (se quedan en el servidor) ---
+# Los productos usan enlaces https a sus fotos; en el repositorio solo va la carpeta vacía.
 backend/uploads/productos/*
-!backend/uploads/productos/ejemplo-*
-!backend/uploads/productos/seed-*
+!backend/uploads/productos/.gitkeep
 
 # --- Sesión de la descarga de imágenes de prueba (se regenera) ---
 backend/scripts/seed/imagenes-ok.json

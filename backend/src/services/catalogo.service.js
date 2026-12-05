@@ -12,10 +12,11 @@ async function listar({ categoria, buscar, orden }) {
     if (!Number.isInteger(Number(categoria))) throw new AppError('La categoría debe ser un número (id_categoria)', 400);
     where.push('p.id_categoria = ?'); params.push(Number(categoria));
   }
-  if (buscar) { where.push('p.nombre_producto LIKE ?'); params.push(`%${String(buscar).trim()}%`); }
+  const texto = String(buscar ?? '').trim();
+  if (texto) { where.push("p.nombre_producto LIKE ? ESCAPE '\\\\'"); params.push(`%${texto.replace(/[\\%_]/g, '\\$&')}%`); } // % y _ se buscan como texto
   let order = 'p.nombre_producto ASC';
-  if (orden === 'precio_asc') order = 'p.precio_producto ASC';
-  else if (orden === 'precio_desc') order = 'p.precio_producto DESC';
+  if (orden === 'precio_asc') order = 'p.precio_producto ASC, p.nombre_producto ASC';
+  else if (orden === 'precio_desc') order = 'p.precio_producto DESC, p.nombre_producto ASC';
   else if (orden) throw new AppError("Orden inválido (use 'precio_asc' o 'precio_desc')", 400);
 
   const rows = await query(

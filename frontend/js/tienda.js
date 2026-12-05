@@ -84,7 +84,16 @@ async function cargarInicio() {
 let busquedaTimer = null;
 function handleSearch() { clearTimeout(busquedaTimer); busquedaTimer = setTimeout(cargarCatalogo, 300); }
 function applyFilters() { cargarCatalogo(); }
-function resetCatalog() { $('search-input').value = ''; ['filter-category', 'filter-price', 'filter-sort'].forEach((i) => ($(i).selectedIndex = 0)); cargarCatalogo(); }
+function limpiarFiltros() {
+  $('search-input').value = '';
+  ['filter-category', 'filter-price', 'filter-sort'].forEach((i) => ($(i).selectedIndex = 0));
+}
+function resetCatalog() { limpiarFiltros(); cargarCatalogo(); }
+// "Productos" (menú, portada, carrito, pie de página): siempre muestra TODOS los productos, sin filtros
+function verProductos() {
+  limpiarFiltros();
+  if (location.hash === '#catalogo') { cargarCatalogo(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else switchView('catalog');
+}
 
 // El catálogo se pinta por tandas para no cargar cientos de tarjetas a la vez
 const POR_TANDA = 24;
@@ -98,14 +107,16 @@ function verMas() {
   grid.insertAdjacentHTML('beforeend', catalogo.slice(desde, catVisibles).map(card).join('') + verMasHtml());
 }
 
+let catPeticion = 0; // solo se pinta la respuesta de la última búsqueda (evita mostrar una lista vieja)
 async function cargarCatalogo() {
-  const grid = $('catalog-products-grid');
+  const grid = $('catalog-products-grid'), mia = ++catPeticion;
   const q = new URLSearchParams();
   if ($('filter-category').value) q.set('categoria', $('filter-category').value);
   if ($('search-input').value.trim()) q.set('buscar', $('search-input').value.trim());
   if ($('filter-sort').value) q.set('orden', $('filter-sort').value);
   try {
     const { productos } = await api('/catalogo' + (q.toString() ? '?' + q : ''), { auth: false });
+    if (mia !== catPeticion) return;
     // Filtro de rango de precio: se aplica en el navegador sobre la lista del backend
     const [min, max] = ($('filter-price').value || '-').split('-').map((x) => (x === '' ? null : Number(x)));
     catalogo = productos.filter((p) => (min === null || p.precio_producto >= min) && (max === null || p.precio_producto <= max));
@@ -114,6 +125,7 @@ async function cargarCatalogo() {
     grid.innerHTML = catalogo.length ? catalogo.slice(0, catVisibles).map(card).join('') + verMasHtml()
       : vacioHtml('No hay productos disponibles con esos criterios', '<button onclick="resetCatalog()" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Ver todos los productos</button>');
   } catch (e) {
+    if (mia !== catPeticion) return;
     $('catalog-count').textContent = '';
     grid.innerHTML = vacioHtml(esc(e.message));
   }
@@ -215,7 +227,7 @@ async function updateCartQty(id, delta) {
   if (nueva <= 0) return removeItem(id);
   if (esCliente()) {
     try { const { carrito } = await api('/carrito/items/' + id, { method: 'PUT', body: { cantidad: nueva } }); cart = { items: carrito.items, total: carrito.total_carrito }; }
-    catch (e) { return toast(e.message, false); }
+    catch (e) { if (e.status === 404 || /ya fue pagado/.test(e.message)) cargarCarrito(); return toast(e.message, false); }
   } else {
     if (nueva > it.stock_disponible) return toast(`La cantidad solicitada supera las existencias (disponibles: ${it.stock_disponible})`, false);
     const l = guestGet(); const g = l.find((i) => i.id_producto === id); g.cantidad = nueva; guestSet(l); cart = guestCart();
@@ -226,7 +238,7 @@ async function updateCartQty(id, delta) {
 async function removeItem(id) {
   if (esCliente()) {
     try { const { carrito } = await api('/carrito/items/' + id, { method: 'DELETE' }); cart = { items: carrito.items, total: carrito.total_carrito }; }
-    catch (e) { return toast(e.message, false); }
+    catch (e) { if (e.status === 404 || /ya fue pagado/.test(e.message)) cargarCarrito(); return toast(e.message, false); }
   } else { guestSet(guestGet().filter((i) => i.id_producto !== id)); cart = guestCart(); }
   updateCartUI();
 }
@@ -236,7 +248,8 @@ function updateCartUI() {
   $('cart-note').textContent = !usuario() && cart.items.length ? 'Inicie sesión para finalizar la compra: su carrito se conservará.' : '';
   if ($('cart-count-sum')) $('cart-count-sum').textContent = cart.items.reduce((s, i) => s + i.cantidad, 0);
   $('cart-items-container').innerHTML = cart.items.length ? cart.items.map((i) => `<div class="ci"><img src="${esc(assetUrl(i.imagen_url, catDe[i.id_producto]))}" alt=""><div class="flex-1 min-w-0"><div class="flex justify-between gap-2"><h4>${esc(i.nombre_producto)}</h4><button onclick="removeItem(${i.id_producto})" aria-label="Quitar ${esc(i.nombre_producto)}" class="ci-del"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div><div class="text-xs text-gray-400">${money(i.precio_unitario)} c/u · ${i.stock_disponible} disp.${i.estado_producto && i.estado_producto !== 'Activo' ? ' · <span class="text-red-400 font-bold">ya no disponible</span>' : ''}</div><div class="flex items-center justify-between mt-2"><div class="qty"><button onclick="updateCartQty(${i.id_producto},-1)" aria-label="Disminuir cantidad">−</button><span>${i.cantidad}</span><button onclick="updateCartQty(${i.id_producto},1)" aria-label="Aumentar cantidad">+</button></div><span class="text-sm font-bold">${money(i.subtotal)}</span></div></div></div>`).join('')
-    : `<div class="text-center py-12"><p class="text-gray-300 font-semibold">${esAdmin() ? 'Las cuentas de administrador no tienen carrito' : 'Tu carrito está vacío'}</p><button onclick="toggleCartDrawer(false);switchView('catalog')" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Volver al catálogo</button></div>`;
+    : `<div class="text-center py-12"><p class="text-gray-300 font-semibold">${esAdmin() ? 'Las cuentas de administrador no tienen carrito' : 'Tu carrito está vacío'}</p><button onclick="toggleCartDrawer(false);verProductos()" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Volver al catálogo</button></div>`;
+  if ($('checkout-btn')) $('checkout-btn').disabled = !cart.items.length; // sin productos no se puede finalizar
   $('cart-total').textContent = money(cart.total); if ($('cart-subtotal')) $('cart-subtotal').textContent = money(cart.total);
 }
 
@@ -370,7 +383,7 @@ async function startSession(r) {
   toast(r.message || 'Inicio de sesión exitoso');
   if (afterLogin && esCliente()) { afterLogin = false; return checkoutCart(); }
   afterLogin = false;
-  switchView(r.redireccion === '/admin/tablero' ? 'admin' : 'catalog');
+  if (r.redireccion === '/admin/tablero') switchView('admin'); else verProductos();
 }
 
 function logout() {
@@ -389,10 +402,10 @@ onSesionInvalida = (msg) => {
 // Campos que pide cada método: los define el backend (GET /pedidos/resumen → campos_requeridos)
 const soloDigitos = 'this.value=this.value.replace(/\\D/g,\'\')';
 const CAMPO_UI = {
-  numero_tarjeta: () => inp('p-numero_tarjeta', 'Número de tarjeta', 'text', '4111 1111 1111 1111', `inputmode="numeric" maxlength="23" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,19).replace(/(\\d{4})(?=\\d)/g,'$1 ')"`, 'Entre 13 y 19 dígitos.'),
+  numero_tarjeta: () => inp('p-numero_tarjeta', 'Número de tarjeta', 'text', '4111 1111 1111 1111', `inputmode="numeric" maxlength="23" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,19).replace(/(\\d{4})(?=\\d)/g,'$1 ')"`, 'Entre 12 y 19 dígitos (American Express: 15).'),
   nombre_titular: () => inp('p-nombre_titular', 'Nombre del titular (como aparece en la tarjeta)', 'text', '', 'autocomplete="cc-name" maxlength="100"'),
   fecha_vencimiento: () => inp('p-fecha_vencimiento', 'Vencimiento (MM/AA)', 'text', '08/28', `inputmode="numeric" maxlength="5" autocomplete="off" oninput="let v=this.value.replace(/\\D/g,'').slice(0,4);this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v"`),
-  codigo_seguridad: () => inp('p-codigo_seguridad', 'Código de seguridad (CVV)', 'password', '', `inputmode="numeric" maxlength="4" autocomplete="off" oninput="${soloDigitos}"`, '3 o 4 dígitos, al respaldo de la tarjeta.'),
+  codigo_seguridad: () => inp('p-codigo_seguridad', 'Código de seguridad (CVV)', 'password', '', `inputmode="numeric" maxlength="4" autocomplete="off" oninput="${soloDigitos}"`, '3 dígitos, al respaldo de la tarjeta. En American Express son 4, al frente.'),
   numero_celular: () => inp('p-numero_celular', 'Celular asociado a Nequi', 'tel', '3001234567', `inputmode="numeric" maxlength="10" oninput="${soloDigitos}"`, '10 dígitos; empieza por 3.')
 };
 let metodos = [];
@@ -414,19 +427,39 @@ async function checkoutCart() {
   showModal(`<h2 class="text-xl font-black mb-4 pr-10">Resumen del pedido</h2><div class="overflow-x-auto"><table class="w-full text-xs mb-2"><thead class="text-gray-400 text-left"><tr><th scope="col" class="py-1">Producto</th><th scope="col">Cant.</th><th scope="col" class="text-right">Valor unitario</th><th scope="col" class="text-right">Subtotal</th></tr></thead><tbody>${r.items.map((i) => `<tr class="border-t border-gray-800"><td class="py-1.5 pr-2">${esc(i.nombre_producto)}</td><td>${i.cantidad}</td><td class="text-right">${money(i.precio_unitario)}</td><td class="text-right">${money(i.subtotal)}</td></tr>`).join('')}</tbody></table></div><div class="flex justify-between font-black text-lg pt-2 mb-5 border-t border-gray-800"><span>Total a pagar</span><span class="text-brand-orange">${money(r.total_a_pagar)}</span></div><h3 class="font-bold text-sm mb-1">Envío y pago (simulado)</h3><p class="text-[11px] text-gray-400 mb-3">Pago de prueba: no se cobra dinero ni se guardan los datos de pago.</p><form onsubmit="payOrder(event)" novalidate>${inp('c-addr', 'Dirección de envío', 'text', 'Calle 10 #5-20, Palmira', 'autocomplete="street-address" maxlength="200"')}${sel('c-met', 'Método de pago', '<option value="">Seleccione un método de pago</option>' + metodos.map((m) => `<option value="${m.id_metodo_pago}">${esc(m.nombre_metodo)}</option>`).join(''), 'onchange="showMethod(this.value)"')}<div id="c-box"></div>${errP}<p class="text-[11px] text-gray-400 mb-3">Al pagar acepta los <button type="button" onclick="openLegal('terminos')" class="text-brand-teal underline">Términos y condiciones</button>. Tiene derecho de retracto dentro de los 5 días hábiles siguientes a la entrega (art. 47, Ley 1480 de 2011).</p><button class="w-full py-3 bg-brand-teal hover:bg-brand-tealHover text-black font-extrabold rounded-xl text-sm">Pagar ${money(r.total_a_pagar)}</button></form>`);
 }
 
+/* Mismas reglas que el backend (como en las tarjetas reales): número de 12 a 19 dígitos,
+   American Express (34/37) de 15 con código de 4; las demás con código de 3; MM/AA con mes 01–12 y sin vencer. */
+function errorTarjeta(numero, venc, codigo) {
+  const n = String(numero).replace(/\D/g, ''), amex = /^3[47]/.test(n);
+  if (n.length < 12 || n.length > 19) return ['p-numero_tarjeta', 'El número de tarjeta debe tener entre 12 y 19 dígitos'];
+  if (amex && n.length !== 15) return ['p-numero_tarjeta', 'Las tarjetas American Express tienen 15 dígitos'];
+  const f = String(venc).trim().match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+  if (!f) return ['p-fecha_vencimiento', 'La fecha de vencimiento debe tener el formato MM/AA'];
+  const hoy = new Date(), anio = 2000 + Number(f[2]), mes = Number(f[1]);
+  if (anio < hoy.getFullYear() || (anio === hoy.getFullYear() && mes < hoy.getMonth() + 1)) return ['p-fecha_vencimiento', 'La tarjeta está vencida'];
+  const c = String(codigo).trim();
+  if (amex && !/^\d{4}$/.test(c)) return ['p-codigo_seguridad', 'El código de seguridad de American Express tiene 4 dígitos (al frente de la tarjeta)'];
+  if (!amex && !/^\d{3}$/.test(c)) return ['p-codigo_seguridad', 'El código de seguridad debe tener 3 dígitos (al respaldo de la tarjeta)'];
+  return null;
+}
+
 async function payOrder(e) {
   e.preventDefault(); clearErrs();
   const btn = e.submitter || e.target.querySelector('button');
   const m = metodos.find((x) => String(x.id_metodo_pago) === val('c-met'));
   if (!m) { faltan(['c-addr']); $('c-met-err').textContent = 'Seleccione un método de pago'; $('c-met').setAttribute('aria-invalid', 'true'); return formErr('Por favor seleccione un método de pago'); }
   if (faltan(['c-addr', ...m.campos_requeridos.map((c) => 'p-' + c)], 'Campo obligatorio')) return formErr('Por favor complete todos los datos requeridos para continuar');
+  if (m.campos_requeridos.includes('numero_tarjeta')) {
+    const e = errorTarjeta(val('p-numero_tarjeta'), val('p-fecha_vencimiento'), val('p-codigo_seguridad'));
+    if (e) return ferr(e[0], e[1]);
+  }
   const body = { id_metodo_pago: m.id_metodo_pago, direccion_envio: val('c-addr').trim() };
   m.campos_requeridos.forEach((c) => (body[c] = val('p-' + c).trim()));
   await conCarga(btn, async () => {
     try {
       const { pedido: o } = await api('/pedidos/pagar', { method: 'POST', body });
       await cargarCarrito();
-      showModal(`<div class="text-center py-2"><div class="text-5xl mb-3" aria-hidden="true">✅</div><h2 class="text-xl font-black">¡Pago exitoso!</h2><p class="text-sm text-gray-300 mt-3">${esc(o.mensaje || 'Pago aprobado')}<br>Pedido No. <b>${o.numero_pedido}</b> · Factura <b>${numFactura(o.numero_pedido)}</b><br>Estado: ${esc(o.estado_pedido)} · Método: ${esc(o.metodo_pago)}<br>Total pagado: <b class="text-brand-orange">${money(o.total)}</b></p><p class="text-xs text-gray-400 mt-2">Envío a: ${esc(o.direccion_envio)}</p><div class="flex flex-col sm:flex-row gap-3 mt-5"><button onclick="openInvoice(${o.numero_pedido})" class="flex-1 py-3 border border-gray-700 hover:bg-gray-800 rounded-xl font-bold text-sm">Ver factura</button><button onclick="closeModal();switchView('catalog')" class="flex-1 py-3 bg-brand-orange hover:bg-brand-orangeHover rounded-xl font-bold text-sm">Seguir comprando</button></div></div>`);
+      showModal(`<div class="text-center py-2"><div class="text-5xl mb-3" aria-hidden="true">✅</div><h2 class="text-xl font-black">¡Pago exitoso!</h2><p class="text-sm text-gray-300 mt-3">${esc(o.mensaje || 'Pago aprobado')}<br>Pedido No. <b>${o.numero_pedido}</b> · Factura <b>${numFactura(o.numero_pedido)}</b><br>Estado: ${esc(o.estado_pedido)} · Método: ${esc(o.metodo_pago)}<br>Total pagado: <b class="text-brand-orange">${money(o.total)}</b></p><p class="text-xs text-gray-400 mt-2">Envío a: ${esc(o.direccion_envio)}</p><div class="flex flex-col sm:flex-row gap-3 mt-5"><button onclick="openInvoice(${o.numero_pedido})" class="flex-1 py-3 border border-gray-700 hover:bg-gray-800 rounded-xl font-bold text-sm">Ver factura</button><button onclick="closeModal();verProductos()" class="flex-1 py-3 bg-brand-orange hover:bg-brand-orangeHover rounded-xl font-bold text-sm">Seguir comprando</button></div></div>`);
     } catch (er) {
       formErr(er.message);
       if (er.status === 409) cargarCarrito();
@@ -443,7 +476,7 @@ async function cargarPedidos() {
   try {
     const { pedidos } = await api('/pedidos');
     b.innerHTML = pedidos.length ? `<div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl"><table class="w-full text-sm"><thead class="text-xs text-gray-400 text-left"><tr><th scope="col" class="p-3">Pedido</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col" class="text-right">Total</th><th scope="col" class="p-3">Acciones</th></tr></thead><tbody>${pedidos.map((p) => `<tr class="border-t border-gray-800"><td class="p-3 font-bold">No. ${p.numero_pedido}</td><td>${esc(fecha(p.fecha_pedido))}</td><td><span class="text-xs font-bold px-2 py-1 rounded-md bg-brand-teal text-black">${esc(p.estado_pedido)}</span></td><td class="text-right font-bold">${money(p.total)}</td><td class="p-3"><div class="flex gap-3 text-xs font-bold"><button onclick="openOrder(${p.numero_pedido})" class="text-brand-teal underline">Ver detalle</button><button onclick="openInvoice(${p.numero_pedido})" class="text-brand-orange underline">Factura</button></div></td></tr>`).join('')}</tbody></table></div>`
-      : vacioHtml('Aún no ha realizado pedidos', '<button onclick="switchView(\'catalog\')" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Ir al catálogo</button>');
+      : vacioHtml('Aún no ha realizado pedidos', '<button onclick="verProductos()" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Ir al catálogo</button>');
   } catch (e) { b.innerHTML = vacioHtml(esc(e.message)); }
   b.style.minHeight = '';
 }

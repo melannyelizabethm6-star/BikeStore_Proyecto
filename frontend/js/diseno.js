@@ -16,6 +16,7 @@ function toggleMenu(abrir) {
 function buscarCabecera(ev) {
   ev.preventDefault();
   $('search-input').value = $('header-search').value.trim();
+  $('filter-category').value = ''; // la búsqueda de la cabecera es en toda la tienda
   if (location.hash === '#catalogo') cargarCatalogo(); else switchView('catalog');
 }
 // En celular el buscador está dentro de los filtros: se abren antes de enfocarlo
@@ -30,9 +31,9 @@ async function goCategoria(nombre) {
   const s = $('filter-category');
   if (s.options.length < 2) await cargarCategorias();
   const op = [...s.options].find((o) => o.textContent.trim().toLowerCase() === nombre.toLowerCase());
+  limpiarFiltros(); // la categoría del menú muestra todos sus productos (sin búsqueda ni precio anteriores)
   s.value = op ? op.value : '';
-  $('search-input').value = '';
-  if (location.hash === '#catalogo') cargarCatalogo(); else switchView('catalog');
+  if (location.hash === '#catalogo') { cargarCatalogo(); window.scrollTo({ top: 0, behavior: SIN_MOVIMIENTO ? 'auto' : 'smooth' }); } else switchView('catalog');
 }
 
 /* ---------- Portada: mensajes que cambian solos ---------- */
@@ -142,7 +143,13 @@ function actualizarEncabezado() {
     b.classList.toggle('is-cat', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  if (cat && $('nav-catalog')) $('nav-catalog').removeAttribute('aria-current');
+  // "Productos" queda marcado solo cuando se ven todos (sin categoría)
+  ['nav-catalog', 'mnav-catalog'].forEach((id) => {
+    const b = $(id); if (!b) return;
+    const on = location.hash === '#catalogo' && !cat;
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (id === 'nav-catalog') b.classList.toggle('text-brand-orange', on);
+  });
 }
 // Cada vez que se carga el catálogo se actualizan los filtros y el título
 const cargarCatalogoBase = cargarCatalogo;

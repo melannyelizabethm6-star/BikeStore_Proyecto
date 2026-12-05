@@ -23,7 +23,11 @@ function validarDatosMetodo(nombre, d) {
   let numeroClave = '';
   if (nombre === 'Tarjeta de crédito o débito') {
     const num = String(d.numero_tarjeta).replace(/[\s-]/g, '');
-    if (!/^\d{13,19}$/.test(num)) throw new AppError('El número de tarjeta debe tener entre 13 y 19 dígitos', 400);
+    // Largo real de una tarjeta: máximo 19 dígitos (ISO/IEC 7812); el mínimo en uso es 12 (Maestro).
+    // American Express (empieza por 34 o 37) siempre tiene 15 dígitos y su código es de 4.
+    if (!/^\d{12,19}$/.test(num)) throw new AppError('El número de tarjeta debe tener entre 12 y 19 dígitos', 400);
+    const esAmex = /^3[47]/.test(num);
+    if (esAmex && num.length !== 15) throw new AppError('Las tarjetas American Express tienen 15 dígitos', 400);
     const m = String(d.fecha_vencimiento).trim().match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
     if (!m) throw new AppError('La fecha de vencimiento debe tener el formato MM/AA', 400);
     const ahora = new Date();
@@ -31,7 +35,9 @@ function validarDatosMetodo(nombre, d) {
     if (anio < ahora.getFullYear() || (anio === ahora.getFullYear() && mes < ahora.getMonth() + 1)) {
       throw new AppError('La tarjeta está vencida', 400);
     }
-    if (!/^\d{3,4}$/.test(String(d.codigo_seguridad))) throw new AppError('El código de seguridad debe tener 3 o 4 dígitos', 400);
+    const cvv = String(d.codigo_seguridad).trim();
+    if (esAmex && !/^\d{4}$/.test(cvv)) throw new AppError('El código de seguridad de American Express tiene 4 dígitos (al frente de la tarjeta)', 400);
+    if (!esAmex && !/^\d{3}$/.test(cvv)) throw new AppError('El código de seguridad debe tener 3 dígitos (al respaldo de la tarjeta)', 400);
     numeroClave = num;
   } else if (nombre === 'Nequi') {
     // Celular colombiano: 10 dígitos y empieza por 3
@@ -88,14 +94,23 @@ async function pagar(idUsuario, body) {
   }
 
   const numero = await withTransaction(async (conn) => {
-    // bloquea y revalida stock dentro de la transacción
-    for (const l of lineas) {
-      const [[p]] = await conn.query('SELECT cantidad_stock FROM producto WHERE id_producto = ? FOR UPDATE', [l.id_producto]);
-      if (l.cantidad > p.cantidad_stock) {
-        throw new AppError(`No hay existencias suficientes de "${l.nombre_producto}" (disponibles: ${p.cantidad_stock})`, 409);
+    // Bloquea el carrito (evita dos pagos o un cambio de cantidad al mismo tiempo) y vuelve a leer sus líneas
+    await carritoSvc.bloquearActivo(conn, c.id_carrito);
+    const [actuales] = await conn.query(
+      `SELECT ct.id_producto, p.nombre_producto, ct.cantidad, p.cantidad_stock, p.estado_producto
+         FROM contiene ct JOIN producto p ON p.id_producto = ct.id_producto
+        WHERE ct.id_carrito = ? ORDER BY ct.id_producto FOR UPDATE`, [c.id_carrito]);
+    if (!actuales.length) throw new AppError('Su carrito está vacío. Agregue productos antes de pagar', 409);
+    for (const l of actuales) {
+      if (l.estado_producto !== 'Activo') throw new AppError(`El producto "${l.nombre_producto}" ya no está disponible. Retírelo del carrito`, 409);
+      if (l.cantidad > l.cantidad_stock) {
+        throw new AppError(`No hay existencias suficientes de "${l.nombre_producto}" (disponibles: ${l.cantidad_stock})`, 409);
       }
       await conn.query('UPDATE producto SET cantidad_stock = cantidad_stock - ? WHERE id_producto = ?', [l.cantidad, l.id_producto]);
     }
+    await conn.query(
+      `UPDATE carrito SET total_carrito = COALESCE((SELECT SUM(cantidad * precio_unitario) FROM contiene WHERE id_carrito = ?), 0)
+        WHERE id_carrito = ?`, [c.id_carrito, c.id_carrito]);
     const [[tot]] = await conn.query('SELECT total_carrito FROM carrito WHERE id_carrito = ?', [c.id_carrito]);
     const [ped] = await conn.query('INSERT INTO pedido (id_carrito, direccion_envio) VALUES (?, ?)', [c.id_carrito, direccion]);
     await conn.query('INSERT INTO pago_simulado (numero_pedido, id_metodo_pago, valor_pago) VALUES (?, ?, ?)',
@@ -161,11 +176,15 @@ async function facturaPdf(idUsuario, numero) {
     doc.fontSize(20).text('BIKE STORE', { align: 'center' });
     doc.fontSize(14).text(`Factura ${f.numero_factura}`, { align: 'center' }).moveDown();
     doc.fontSize(11)
-      .text(`Pedido No.: ${f.numero_pedido}`).text(`Fecha: ${f.fecha}`)
+      .text(`Pedido No.: ${f.numero_pedido}`).text(`Fecha: ${new Date(f.fecha).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota' })}`)
       .text(`Cliente: ${f.cliente.nombre_usuario} (${f.cliente.correo_usuario})`)
       .text(`Dirección de envío: ${f.direccion_envio}`).text(`Método de pago: ${f.metodo_pago}`).moveDown();
-    doc.font('Helvetica-Bold').text('Producto', 50, doc.y, { continued: true, width: 230 })
-      .text('Cant.', { continued: true, width: 50 }).text('P. unitario', { continued: true, width: 100 }).text('Subtotal');
+    // encabezado de la tabla con columnas fijas (igual que las filas)
+    const yh = doc.y;
+    doc.font('Helvetica-Bold');
+    doc.text('Producto', 50, yh, { width: 230 }); doc.text('Cant.', 280, yh, { width: 50 });
+    doc.text('P. unitario', 330, yh, { width: 100 }); doc.text('Subtotal', 430, yh);
+    doc.y = yh + doc.currentLineHeight(true) + 4;
     doc.font('Helvetica');
     f.items.forEach((i) => {
       const y = doc.y;
@@ -173,7 +192,10 @@ async function facturaPdf(idUsuario, numero) {
       doc.text(String(i.cantidad), 280, y, { width: 50 });
       doc.text(cop(i.precio_unitario), 330, y, { width: 100 });
       doc.text(cop(i.subtotal), 430, y);
+      // la fila siguiente empieza debajo de lo más alto (un nombre largo ocupa varias líneas)
+      doc.y = y + Math.max(doc.heightOfString(i.nombre_producto, { width: 230 }), doc.currentLineHeight(true)) + 4;
     });
+    doc.x = 50;
     doc.moveDown().font('Helvetica-Bold').text(`TOTAL: ${cop(f.total)}`, { align: 'right' });
     doc.end();
   });

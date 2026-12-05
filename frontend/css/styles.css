@@ -52,6 +52,8 @@ html:not(.dark) :where(.bg-gray-900, .bg-brand-cardDark).rounded-2xl,
 html:not(.dark) :where(.bg-gray-900, .bg-brand-cardDark).rounded-3xl { box-shadow:0 1px 3px rgba(17,24,39,.08); }
 html:not(.dark) .custom-scrollbar::-webkit-scrollbar-track { background:#f3f4f6; }
 html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb { background:#d1d5db; }
+/* Barra de los modales: queda dentro del borde redondeado (sin sobresalir arriba ni abajo) */
+html .custom-scrollbar.modal-scroll::-webkit-scrollbar-track { background:transparent; margin:20px 0; }
 
 /* ===== Sistema de diseño BikeStore ===== */
 :root{--primary:#7AB32E;--primary-h:#5E9E1E;--secondary:#8CC63F;--r-sm:8px;--r-md:12px;--r-lg:16px;--sh-1:0 1px 2px rgba(0,0,0,.25);--sh-2:0 12px 32px rgba(0,0,0,.35);--t-fast:150ms;--t-base:220ms;--focus:#8CC63F}
@@ -161,7 +163,7 @@ html:not(.dark) body { background:#f7f8fa; }
 .bs-header { background:var(--bs-navy); color:#fff; box-shadow:0 1px 0 rgba(255,255,255,.06); }
 .bs-header.scrolled { box-shadow:0 8px 24px -12px rgba(0,0,0,.5); }
 .bs-header .text-white { color:#fff !important; }
-.hnav .nav-link { padding:.55rem .7rem; color:#cbd5e1; border-radius:.5rem; position:relative; transition:color .2s; }
+.hnav .nav-link { white-space:nowrap; padding:.55rem .7rem; color:#cbd5e1; border-radius:.5rem; position:relative; transition:color .2s; }
 .hnav .nav-link:hover { color:#fff; }
 .hnav .nav-link[aria-current="page"] { color:#fff; }
 .hnav .nav-link[aria-current="page"]::after { content:''; position:absolute; left:.7rem; right:.7rem; bottom:.1rem; height:2px; background:var(--bs-acc); }
@@ -186,7 +188,7 @@ html:not(.dark) body { background:#f7f8fa; }
 .btn-primary { display:inline-flex; align-items:center; gap:.5rem; background:var(--bs-acc); color:#fff !important; font-weight:700; font-size:.95rem; padding:.85rem 1.5rem; border-radius:9999px; transition:background-color .2s, transform .15s; }
 .btn-primary:hover { background:var(--bs-acc2); }
 .btn-primary:active { transform:scale(.97); }
-.btn-primary:disabled { opacity:.45; cursor:not-allowed; }
+.btn-primary:disabled, .btn-primary:disabled:hover { opacity:.45; cursor:not-allowed; background:var(--bs-acc); transform:none; }
 .btn-sm { font-size:.8rem; padding:.6rem 1rem; width:100%; justify-content:center; }
 
 /* Portada */
@@ -382,11 +384,13 @@ body { -webkit-font-smoothing:antialiased; }
 @media (max-width:1023px){ .bs-hero:not(.bs-hero-sm) .bs-hero-img{object-position:68% 30%} .bs-hero:not(.bs-hero-sm) .bs-hero-shade{background:linear-gradient(90deg, rgba(14,26,36,.9) 0%, rgba(14,26,36,.6) 55%, rgba(14,26,36,.15) 100%)} }
 @media (min-width:1024px){ .bs-hero:not(.bs-hero-sm) .bs-hero-img{left:0;width:100%} }
 .bs-hero-sm .bs-hero-img { object-position:center 60%; }
-/* Imágenes de producto: llenan todo el ancho de la tarjeta, sin franjas blancas */
-.pc-media, .cat-img { background:#eef0f2; }
-.pc-img, .cat-img img { display:block; width:100%; height:100%; object-fit:cover !important; object-position:center; }
-.cat-img { aspect-ratio:4/3; background:#f3f4f6; }
-html.dark .pc-media, html.dark .cat-img { background:#e9ecef; }
+/* Imágenes de producto (enlaces de tiendas): se ven completas, sin recortar el producto, sobre fondo blanco */
+.pc-media, .pc2 .pc-media, .cat-img { background:#fff; }
+.pc-img, .cat-img img { display:block; width:100%; height:100%; object-fit:contain !important; object-position:center; padding:.5rem; box-sizing:border-box; }
+.cat-img { aspect-ratio:4/3; background:#fff; }
+html.dark .pc-media, html.dark .pc2 .pc-media, html.dark .cat-img { background:#fff; }
+.pm-img { object-fit:contain; background:#fff; padding:.75rem; box-sizing:border-box; }
+.ci img { object-fit:contain; background:#fff; padding:2px; box-sizing:border-box; }
 
 /* Barra de precio con dos puntos, como el modelo */
 .f-range { position:relative; height:28px; margin:.4rem .45rem 0; }

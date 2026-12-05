@@ -42,7 +42,7 @@ backend/
 │   ├── middlewares/          # token y roles, subida de imágenes y errores
 │   ├── startup/seedAdmin.js  # crea el administrador la primera vez
 │   └── utils/
-├── uploads/productos/        # fotos de los productos (se ven en /uploads/...)
+├── uploads/productos/        # fotos que suba el admin como archivo (se ven en /uploads/...); en git va vacía
 ├── tests/api-smoke.js        # prueba automática de toda la API
 └── docs/ramcrack.md          # guía más detallada de las pruebas con Ramcrack
 ```
@@ -74,7 +74,7 @@ Datos que quedan para probar:
 - Clientes desde `cliente001@bikestore.test` hasta `cliente100@bikestore.test`. Todos tienen la contraseña `Cliente123*` y la respuesta `bikestore`. Uno de cada 10 está inactivo.
 - 80 productos que existen de verdad, 20 por categoría: bicicletas (Specialized, Trek, Giant, Scott, Cannondale, GW, Brompton, Mongoose y GT), cascos (Giro, Bell, Specialized, Fox, POC, Kask, Lazer y Abus), accesorios (luces, GPS, bombas, herramientas, candados y más) y repuestos (llantas, cadenas, cassettes, frenos, desviadores y más).
 - En las bicicletas el tipo va al inicio de la descripción, por ejemplo "Tipo: Montaña (MTB)", "Tipo: Ruta", "Tipo: Urbana" o "Tipo: BMX". Así se ve en el detalle del producto sin cambiar las categorías.
-- Por ahora todos los productos usan las imágenes de ejemplo (`ejemplo-*.png`). Se cambian desde Administración, Productos, Editar.
+- Cada producto tiene su foto como **enlace https** de una tienda en línea (se guarda en `imagen_producto`). No hay fotos de los productos en `uploads/`. Se cambian desde Administración, Productos, Actualizar.
 - El único administrador es el que se crea con el `.env` (paso 3).
 
 ### Paso 2: configurar el .env
@@ -228,9 +228,11 @@ El tablero y los informes se pueden filtrar así: `?fecha_inicio=2026-01-01&fech
 
 - `GET /pedidos/metodos-pago` muestra los campos que pide cada método.
 - `GET /pedidos/resumen` muestra lo que va a pagar.
+- Si se paga dos veces al mismo tiempo (doble clic o dos pestañas), solo se crea un pedido; el otro intento da 409 "Este carrito ya fue pagado". Tampoco se puede cambiar el carrito mientras se paga.
+- En el catálogo, `buscar` toma `%` y `_` como texto normal, y al ordenar por precio los empates van por nombre.
 - `POST /pedidos/pagar`:
   - Hay dos métodos: Tarjeta de crédito o débito (id 1) y Nequi (id 2).
-  - Con tarjeta: `{ "id_metodo_pago": 1, "direccion_envio": "Calle 1 # 2-3", "numero_tarjeta": "4111111111111111", "nombre_titular": "Ana Pérez", "fecha_vencimiento": "12/30", "codigo_seguridad": "123" }`. El número debe tener de 13 a 19 dígitos, el vencimiento va en MM/AA y no puede estar vencido, y el código es de 3 o 4 dígitos.
+  - Con tarjeta: `{ "id_metodo_pago": 1, "direccion_envio": "Calle 1 # 2-3", "numero_tarjeta": "4111111111111111", "nombre_titular": "Ana Pérez", "fecha_vencimiento": "12/30", "codigo_seguridad": "123" }`. Como en las tarjetas reales: el número tiene de 12 a 19 dígitos (máximo 19 según ISO/IEC 7812; el mínimo en uso es 12, de Maestro), American Express (empieza por 34 o 37) tiene 15 dígitos y código de 4, y las demás tarjetas tienen código de 3. El vencimiento va en MM/AA (mes 01 a 12) y no puede estar vencido.
   - Con Nequi: `{ "id_metodo_pago": 2, "direccion_envio": "Calle 1 # 2-3", "numero_celular": "3001234567" }`. El celular debe tener 10 dígitos y empezar por 3.
   - Para simular un pago rechazado: si el número de la tarjeta o del celular termina en `0000`, el pago se rechaza con 402, no se crea el pedido y el carrito queda igual.
   - Si sale bien da 201, devuelve el `numero_pedido`, el estado queda en `Pagado` y se descuenta el stock.
@@ -265,12 +267,13 @@ En Ramcrack: método POST, URL `{{base_url}}/admin/productos`, Auth Bearer con `
 | precio_producto | texto | 55000 |
 | cantidad_stock | texto | 10 |
 | id_categoria | texto | 3 |
-| imagen_producto | archivo | un `.jpg` o `.png` |
+| imagen_producto | archivo | un `.jpg` o `.png` (opción 1) |
+| imagen_enlace | texto | `https://.../foto.jpg` (opción 2) |
 
-- El campo de la foto tiene que llamarse `imagen_producto`. Solo acepta JPG o PNG de máximo 5 MB (eso se cambia con `MAX_IMAGE_MB`).
-- En la respuesta sale `imagen_url`, por ejemplo `/uploads/productos/1700000000-123.png`. La puede abrir en el navegador con `http://localhost:3000/uploads/productos/...`.
-- Para editar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar. Si manda una foto nueva en `imagen_producto`, la anterior se borra. Las fotos `ejemplo-*` y `seed-*` no se borran porque varios productos las usan.
-- Errores que se deben probar: precio 0 da 400, precio mayor a 99.999.999,99 o con más de 2 decimales da 400, cantidad negativa da 400, cantidad mayor a 9.999 da 400, nombre repetido da 409, una imagen GIF da 400 y crear sin imagen da 400.
+- La foto se manda de **una** de dos formas: archivo en `imagen_producto` (JPG o PNG de máximo 5 MB, se cambia con `MAX_IMAGE_MB`) o enlace en `imagen_enlace` (debe empezar por `https://`, máximo 255 caracteres). Si manda las dos da 400 "Use solo una opción".
+- En la respuesta sale `imagen_url`: el enlace tal cual, o para un archivo algo como `/uploads/productos/1700000000-123.png`. La puede abrir en el navegador con `http://localhost:3000/uploads/productos/...`.
+- Para editar: `PUT {{base_url}}/admin/productos/7` con los campos que quiera cambiar. Si manda una foto nueva (archivo o enlace) y la anterior era un archivo subido, ese archivo se borra. Los enlaces nunca se borran de internet.
+- Errores que se deben probar: precio 0 da 400, precio mayor a 99.999.999,99 o con más de 2 decimales da 400, cantidad negativa da 400, cantidad mayor a 9.999 da 400, nombre repetido da 409, una imagen GIF da 400, crear sin imagen ni enlace da 400, un enlace `http://` (sin s) da 400, un enlace de más de 255 caracteres da 400 y mandar archivo y enlace a la vez da 400.
 - Para inactivar y activar: `PATCH /admin/productos/7/inactivar` y `/activar`. No se puede activar si su categoría está inactiva. Un producto inactivo ya no sale en el catálogo.
 
 ### 4.5 Validar respuestas en Ramcrack (pestaña Tests)
@@ -295,7 +298,7 @@ Con el servidor prendido, en otra terminal dentro de `backend/`:
 npm run test:api
 ```
 
-Hace 108 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
+Hace 118 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
 
 Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
 
@@ -317,4 +320,4 @@ Las reglas del negocio están separadas en `src/services/`, entonces cada una se
 | `EADDRINUSE :3000` | Otro programa está usando el puerto. Cambie `PORT` en el `.env` |
 | 401 en las rutas que piden sesión | Falta poner Auth Bearer con el token del login (el token dura 8 horas) |
 | 403 en `/admin` | Está usando el token de un Cliente |
-| La imagen no sube | El campo debe llamarse `imagen_producto`, ser JPG o PNG y el Body debe ser Form/Multipart |
+| La imagen no sube | El archivo va en `imagen_producto` (JPG o PNG, Body Form/Multipart) o el enlace en `imagen_enlace` empezando por `https://` |

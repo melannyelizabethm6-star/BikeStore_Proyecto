@@ -66,9 +66,25 @@ async function validarCategoriaActiva(id_categoria) {
   if (c.estado_categoria !== 'Activo') throw new AppError('La categoría seleccionada está inactiva', 400);
 }
 
+// Imagen por enlace (https) o por archivo subido (JPG/PNG). Devuelve lo que se guarda en imagen_producto.
+const IMG_URL_MAX = 255; // VARCHAR(255) en la BD
+function imagenDe(body, archivo) {
+  const enlace = body.imagen_enlace !== undefined ? String(body.imagen_enlace).trim() : '';
+  if (archivo && enlace) throw new AppError('Use solo una opción para la imagen: el enlace o el archivo', 400);
+  if (archivo) return `uploads/productos/${archivo.filename}`;
+  if (!enlace) return null;
+  if (enlace.length > IMG_URL_MAX) throw new AppError('El enlace de la imagen no puede superar 255 caracteres', 400);
+  let u;
+  try { u = new URL(enlace); } catch { throw new AppError('El enlace de la imagen no es válido', 400); }
+  if (u.protocol !== 'https:') throw new AppError('El enlace de la imagen debe empezar por https://', 400);
+  if (u.href.length > IMG_URL_MAX) throw new AppError('El enlace de la imagen no puede superar 255 caracteres', 400);
+  return u.href;
+}
+
 async function crear(body, archivo) {
   validarCampos(body);
-  if (!archivo) throw new AppError('Debe adjuntar la imagen del producto (campo imagen_producto, JPG o PNG)', 400);
+  const imagen = imagenDe(body, archivo);
+  if (!imagen) throw new AppError('Debe adjuntar la imagen del producto (archivo JPG o PNG) o pegar su enlace https', 400);
   await validarCategoriaActiva(body.id_categoria);
   await validarPrecioMinimo(body.precio_producto, body.id_categoria);
   const nombre = String(body.nombre_producto).trim();
@@ -78,7 +94,7 @@ async function crear(body, archivo) {
     `INSERT INTO producto (id_categoria, nombre_producto, descripcion_producto, precio_producto, cantidad_stock, imagen_producto)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [Number(body.id_categoria), nombre, String(body.descripcion_producto).trim(), Number(body.precio_producto),
-      Number(body.cantidad_stock), `uploads/productos/${archivo.filename}`]);
+      Number(body.cantidad_stock), imagen]);
   return productoPublico(await obtener(r.insertId));
 }
 
@@ -86,6 +102,7 @@ async function crear(body, archivo) {
 async function actualizar(id, body, archivo) {
   const actual = await obtener(id);
   validarCampos(body, true);
+  const imagen = imagenDe(body, archivo);
   if (body.id_categoria !== undefined && Number(body.id_categoria) !== actual.id_categoria) {
     await validarCategoriaActiva(body.id_categoria);
   }
@@ -105,10 +122,10 @@ async function actualizar(id, body, archivo) {
   if (body.precio_producto !== undefined) set('precio_producto', Number(body.precio_producto));
   if (body.cantidad_stock !== undefined) set('cantidad_stock', Number(body.cantidad_stock));
   if (body.id_categoria !== undefined) set('id_categoria', Number(body.id_categoria));
-  if (archivo) set('imagen_producto', `uploads/productos/${archivo.filename}`);
+  if (imagen) set('imagen_producto', imagen);
   if (!campos.length) throw new AppError('No se enviaron datos para actualizar', 400);
   await query(`UPDATE producto SET ${campos.join(', ')} WHERE id_producto = ?`, [...vals, id]);
-  return { producto: productoPublico(await obtener(id)), imagenAnterior: archivo ? actual.imagen_producto : null };
+  return { producto: productoPublico(await obtener(id)), imagenAnterior: imagen && imagen !== actual.imagen_producto ? actual.imagen_producto : null };
 }
 
 async function inactivar(id) {

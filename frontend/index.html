@@ -169,9 +169,9 @@
             </button>
 
             <!-- Menú de escritorio -->
-            <nav class="hnav hidden lg:flex items-center gap-1 text-sm font-semibold" aria-label="Principal">
+            <nav class="hnav hidden xl:flex items-center gap-1 text-sm font-semibold" aria-label="Principal">
                 <button onclick="switchView('home')" id="nav-home" aria-current="page" class="nav-link">Inicio</button>
-                <button onclick="switchView('catalog')" id="nav-catalog" class="nav-link">Productos</button>
+                <button onclick="verProductos()" id="nav-catalog" class="nav-link">Productos</button>
                 <button onclick="goCategoria('Bicicletas')" class="nav-link" data-catnav="Bicicletas">Bicicletas</button>
                 <button onclick="goCategoria('Cascos')" class="nav-link" data-catnav="Cascos">Cascos</button>
                 <button onclick="goCategoria('Accesorios')" class="nav-link" data-catnav="Accesorios">Accesorios</button>
@@ -199,13 +199,13 @@
                     <i data-lucide="shopping-cart" class="w-5 h-5"></i>
                     <span id="cart-badge" class="cart-dot absolute -top-0.5 -right-0.5 text-[10px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center font-bold">0</span>
                 </button>
-                <button id="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu" class="hbtn lg:hidden"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <button id="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu" class="hbtn xl:hidden"><i data-lucide="menu" class="w-6 h-6"></i></button>
             </div>
         </div>
         <!-- Menú de celular y tablet -->
-        <nav id="mobile-menu" aria-label="Navegación móvil" class="mmenu hidden lg:hidden">
+        <nav id="mobile-menu" aria-label="Navegación móvil" class="mmenu hidden xl:hidden">
             <button onclick="switchView('home');toggleMenu(false)" id="mnav-home" aria-current="page" class="mnav">Inicio</button>
-            <button onclick="switchView('catalog');toggleMenu(false)" id="mnav-catalog" class="mnav">Productos</button>
+            <button onclick="verProductos();toggleMenu(false)" id="mnav-catalog" class="mnav">Productos</button>
             <button onclick="goCategoria('Bicicletas');toggleMenu(false)" class="mnav">Bicicletas</button>
             <button onclick="goCategoria('Cascos');toggleMenu(false)" class="mnav">Cascos</button>
             <button onclick="goCategoria('Accesorios');toggleMenu(false)" class="mnav">Accesorios</button>
@@ -234,7 +234,7 @@
                         <div class="hero-slide is-on">
                             <h1>Explora nuevas <span>rutas</span></h1>
                             <p>Bicicletas de montaña, ruta, urbanas y BMX para tus próximas aventuras.</p>
-                            <button onclick="switchView('catalog')" class="btn-primary">Comprar ahora <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                            <button onclick="verProductos()" class="btn-primary">Comprar ahora <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                         </div>
                         <div class="hero-slide">
                             <h2 class="h1">Protege cada <span>salida</span></h2>
@@ -257,7 +257,7 @@
 
             <!-- Categorías -->
             <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-                <div class="sec-head"><h2 class="sec-title">Categorías</h2><button onclick="switchView('catalog')" class="sec-link">Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                <div class="sec-head"><h2 class="sec-title">Categorías</h2><button onclick="verProductos()" class="sec-link">Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                     <button type="button" onclick="goCategoria('Bicicletas')" class="cat-tile"><span class="cat-img" data-catimg="Bicicletas"><i data-lucide="bike"></i></span><span class="cat-label">Bicicletas</span><span class="cat-count" data-cat="Bicicletas"></span></button>
                     <button type="button" onclick="goCategoria('Cascos')" class="cat-tile"><span class="cat-img" data-catimg="Cascos"><i data-lucide="hard-hat"></i></span><span class="cat-label">Cascos</span><span class="cat-count" data-cat="Cascos"></span></button>
@@ -274,7 +274,7 @@
 
             <!-- Repuestos y accesorios -->
             <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div class="sec-head"><h2 class="sec-title">Repuestos y accesorios</h2><button onclick="switchView('catalog')" class="sec-link">Ver catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                <div class="sec-head"><h2 class="sec-title">Repuestos y accesorios</h2><button onclick="verProductos()" class="sec-link">Ver catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5" id="accessories-grid"></div>
             </div>
         </section>
@@ -386,7 +386,7 @@
                         <span>Total</span>
                         <span id="cart-total" class="text-xl">$0</span>
                     </div>
-                    <button onclick="checkoutCart()" class="btn-primary w-full justify-center">Finalizar compra <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                    <button id="checkout-btn" onclick="checkoutCart()" class="btn-primary w-full justify-center">Finalizar compra <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                     <p class="text-[11px] text-gray-400 text-center flex items-center justify-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> Pago simulado: los datos de pago no se guardan</p>
                 </div>
             </div>
@@ -439,7 +439,7 @@
                 <h4 class="font-bold text-white mb-3">Navegación</h4>
                 <ul class="space-y-2 text-xs">
                     <li><a href="#inicio" class="hover:text-white">Inicio</a></li>
-                    <li><a href="#catalogo" class="hover:text-white">Productos</a></li>
+                    <li><a href="#catalogo" onclick="verProductos();return false" class="hover:text-white">Productos</a></li>
                 </ul>
             </div>
             <div>

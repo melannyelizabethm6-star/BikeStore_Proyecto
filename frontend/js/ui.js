@@ -20,7 +20,7 @@ let lastFocus = null;
 function showModal(h, ancho = 'max-w-lg') {
   const r = $('modal-root');
   if (!r.firstElementChild) lastFocus = document.activeElement;
-  r.innerHTML = `<div class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true"><div class="bg-gray-900 border border-gray-800 rounded-3xl w-full ${ancho} max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl custom-scrollbar"><button type="button" onclick="closeModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-10 h-10 text-gray-300 hover:text-white bg-gray-800 rounded-full">✕</button>${h}</div></div>`;
+  r.innerHTML = `<div class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true"><div class="bg-gray-900 border border-gray-800 rounded-3xl w-full ${ancho} relative shadow-2xl overflow-hidden"><div class="modal-scroll relative max-h-[90vh] overflow-y-auto p-6 custom-scrollbar"><button type="button" onclick="closeModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-10 h-10 text-gray-300 hover:text-white bg-gray-800 rounded-full">✕</button>${h}</div></div></div>`;
   const d = r.firstElementChild, t = d.querySelector('h2');
   if (t) { t.id = 'modal-title'; d.setAttribute('aria-labelledby', 'modal-title'); }
   d.addEventListener('keydown', trapTab);
