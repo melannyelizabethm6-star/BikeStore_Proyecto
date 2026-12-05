@@ -182,7 +182,8 @@ Consejo: es más cómodo tener dos variables, `token_admin` y `token_cliente`, p
 | GET | `/pedidos/:numero/factura` y `/factura/pdf` | Cliente | factura |
 | GET/POST/PUT | `/admin/productos` y `/admin/productos/:id` | Admin | HU 07, 09 |
 | PATCH | `/admin/productos/:id/inactivar` y `/activar` | Admin | HU 10, 20 |
-| GET/POST/PUT | `/admin/categorias` y `/admin/categorias/:id` | Admin | HU 19 |
+| GET/PUT | `/admin/categorias` y `/admin/categorias/:id` (el listado trae `precio_minimo` de cada categoría) | Admin | HU 19 |
+| POST | `/admin/categorias` → 403: las categorías son fijas, no se crean nuevas | Admin | HU 19 |
 | PATCH | `/admin/categorias/:id/inactivar` y `/activar` | Admin | HU 19 |
 | GET | `/admin/usuarios` (`?buscar=&rol=&estado=`) y `/:id` | Admin | HU 15 |
 | PATCH | `/admin/usuarios/:id/rol` y `/estado` | Admin | HU 16, 17, 18 |
@@ -246,7 +247,7 @@ El tablero y los informes se pueden filtrar así: `?fecha_inicio=2026-01-01&fech
 
 **F. Administrador (con token_admin)**
 
-- Categorías: `POST /admin/categorias` con `{ "nombre_categoria": "Ropa" }`. `PATCH /admin/categorias/1/inactivar` da 409 si la categoría todavía tiene productos activos.
+- Categorías: son fijas (Bicicletas, Cascos, Accesorios y Repuestos). `POST /admin/categorias` responde 403 "No está permitido crear categorías". Se pueden renombrar con `PUT /admin/categorias/:id`. `PATCH /admin/categorias/1/inactivar` da 409 si la categoría todavía tiene productos activos.
 - Usuarios: `GET /admin/usuarios?buscar=ana`, `PATCH /admin/usuarios/2/rol` con `{ "rol_usuario": "Administrador" }` y `PATCH /admin/usuarios/2/estado` con `{ "estado_usuario": "Inactivo" }`. El admin no se puede desactivar a sí mismo y siempre tiene que quedar por lo menos un admin.
 - Si una cuenta está inactiva, al hacer login da 403 con el mensaje "Su cuenta se encuentra inactiva...".
 - `GET /admin/tablero`, `GET /admin/alertas`, `GET /admin/informes/ventas?fecha_inicio=2026-01-01&fecha_fin=2026-12-31`, `/informes/productos-mas-vendidos` y `/informes/pedidos`.
@@ -294,7 +295,7 @@ Con el servidor prendido, en otra terminal dentro de `backend/`:
 npm run test:api
 ```
 
-Hace 105 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría `Cat<número>` y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
+Hace 108 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
 
 Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
 
@@ -303,7 +304,7 @@ Las reglas del negocio están separadas en `src/services/`, entonces cada una se
 1. `carrito.id_usuario` es un índice normal y no UNIQUE (lo confirmamos el 27/11/2026). Un usuario puede tener varios carritos con el tiempo, uno por cada compra, pero solo uno activo (sin pedido). Ese carrito se queda guardado aunque el cliente cierre sesión. Esto también quedó corregido en el diccionario (campo `carrito.id_usuario` y RN-05).
 2. La factura no tiene tabla propia porque el ER no la tiene. Se arma a partir del pedido (`FAC-000001`) y se puede ver en JSON y en PDF.
 3. Solo hay dos métodos de pago: tarjeta de crédito o débito y Nequi. Quitamos PSE (confirmado el 27/11/2026). Los datos de pago se revisan pero no se guardan, y el rechazo se simula con un número terminado en `0000`. Está en el diccionario (dominio de `nombre_metodo` y RN-09).
-4. Las existencias de un producto van de 0 a 9.999 unidades (entero). El precio va de 0,01 a 99.999.999,99 COP con máximo 2 decimales (lo que cabe en `DECIMAL(10,2)`); el formulario y la API muestran "El precio máximo permitido es $99.999.999,99". Un producto tiene pocas existencias cuando le quedan 5 o menos (`STOCK_BAJO_UMBRAL`, confirmado el 27/11/2026, RN-14). Además siempre tiene que haber un administrador activo y no se puede inactivar una categoría que tenga productos activos.
+4. Las existencias de un producto van de 0 a 9.999 unidades (entero). El precio va de 0,01 a 99.999.999,99 COP con máximo 2 decimales (lo que cabe en `DECIMAL(10,2)`); el formulario y la API muestran "El precio máximo permitido es $99.999.999,99". También hay un **precio mínimo por categoría**, según los precios más bajos encontrados en tiendas de Colombia (dic. 2026): Bicicletas $150.000, Cascos $30.000, Accesorios $5.000 y Repuestos $5.000 (`src/utils/precioMinimo.js`). Si no se cumple: 400 "El precio mínimo para Bicicletas es $150.000". El formulario muestra el mínimo al elegir la categoría. La base de datos no cambia (sigue `CHECK > 0`). Un producto tiene pocas existencias cuando le quedan 5 o menos (`STOCK_BAJO_UMBRAL`, confirmado el 27/11/2026, RN-14). Además siempre tiene que haber un administrador activo y no se puede inactivar una categoría que tenga productos activos.
 5. `subtotal`, `disponibilidad`, las alertas y los informes se calculan cuando se piden y no se guardan. `total_carrito` sí se guarda.
 
 ## 7. Problemas comunes

@@ -2,6 +2,7 @@ const { query } = require('../config/db');
 const AppError = require('../utils/AppError');
 const { MSG_INCOMPLETO, esVacio } = require('../utils/validators');
 const { productoPublico } = require('../utils/format');
+const { precioMinimo, pesos } = require('../utils/precioMinimo');
 
 const STOCK_MAX = 9999; // tope de existencias por producto
 const PRECIO_MAX = 99999999.99; // tope de precio_producto DECIMAL(10,2)
@@ -51,6 +52,14 @@ function validarCampos({ nombre_producto, descripcion_producto, precio_producto,
   }
 }
 
+// El precio debe alcanzar el mínimo de su categoría (ver utils/precioMinimo.js)
+async function validarPrecioMinimo(precio, id_categoria) {
+  const min = precioMinimo(id_categoria);
+  if (Number(precio) >= min) return;
+  const [c] = await query('SELECT nombre_categoria FROM categoria WHERE id_categoria = ?', [id_categoria]);
+  throw new AppError(`El precio mínimo para ${c ? c.nombre_categoria : 'esta categoría'} es ${pesos(min)}`, 400);
+}
+
 async function validarCategoriaActiva(id_categoria) {
   const [c] = await query('SELECT estado_categoria FROM categoria WHERE id_categoria = ?', [id_categoria]);
   if (!c) throw new AppError('La categoría seleccionada no existe', 400);
@@ -61,6 +70,7 @@ async function crear(body, archivo) {
   validarCampos(body);
   if (!archivo) throw new AppError('Debe adjuntar la imagen del producto (campo imagen_producto, JPG o PNG)', 400);
   await validarCategoriaActiva(body.id_categoria);
+  await validarPrecioMinimo(body.precio_producto, body.id_categoria);
   const nombre = String(body.nombre_producto).trim();
   const [dup] = await query('SELECT id_producto FROM producto WHERE nombre_producto = ?', [nombre]);
   if (dup) throw new AppError('Ya existe un producto con ese nombre', 409);
@@ -78,6 +88,10 @@ async function actualizar(id, body, archivo) {
   validarCampos(body, true);
   if (body.id_categoria !== undefined && Number(body.id_categoria) !== actual.id_categoria) {
     await validarCategoriaActiva(body.id_categoria);
+  }
+  if (body.precio_producto !== undefined || body.id_categoria !== undefined) {
+    await validarPrecioMinimo(body.precio_producto ?? actual.precio_producto,
+      body.id_categoria !== undefined ? body.id_categoria : actual.id_categoria);
   }
   if (body.nombre_producto !== undefined) {
     const [dup] = await query('SELECT id_producto FROM producto WHERE nombre_producto = ? AND id_producto <> ?',

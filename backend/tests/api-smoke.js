@@ -133,10 +133,14 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   check('segundo pedido (tarjeta) con otro número', r.status === 201 && r.data.pedido.numero_pedido !== numero, JSON.stringify(r.data));
 
   console.log('\n[Admin: categorías HU 19]');
-  r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('crear categoría', r.status === 201, JSON.stringify(r.data));
-  const idCat = r.data.categoria.id_categoria;
-  r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('categoría repetida 409', r.status === 409);
-  r = await call('POST', '/admin/categorias', { token: ta, body: {} }); check('categoría sin nombre 400', r.status === 400);
+  r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('crear categoría no permitido 403', r.status === 403, JSON.stringify(r.data));
+  r = await call('GET', '/admin/categorias', { token: ta });
+  check('categorías con precio mínimo', r.data.categorias.find((c) => c.id_categoria === 1).precio_minimo === 150000 && r.data.categorias.find((c) => c.id_categoria === 2).precio_minimo === 30000);
+  // Categoría temporal solo para probar reglas (se crea directo en la BD y la borra limpiar-pruebas.js)
+  const { pool } = require('../src/config/db');
+  const [ins] = await pool.query('INSERT INTO categoria (nombre_categoria) VALUES (?)', [`Cat${sufijo}`]);
+  const idCat = ins.insertId;
+  r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: {} }); check('categoría sin nombre 400', r.status === 400);
   r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: { nombre_categoria: `Cat${sufijo}b` } }); check('actualizar categoría', r.status === 200);
   r = await call('PATCH', '/admin/categorias/1/inactivar', { token: ta }); check('categoría con productos activos no se inactiva 409', r.status === 409);
 
@@ -153,11 +157,16 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   const idProd = r.data.producto.id_producto; const img1 = r.data.producto.imagen_producto;
   check('el archivo existe en uploads', fs.existsSync(path.join(__dirname, '..', img1)));
   const ri = await fetch(`${BASE.replace('/api', '')}/${img1}`); check('imagen servida por /uploads', ri.status === 200);
-  r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'x', precio_producto: 1, cantidad_stock: 1, id_categoria: idCat }) }); check('nombre repetido 409', r.status === 409);
+  r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'x', precio_producto: 10000, cantidad_stock: 1, id_categoria: idCat }) }); check('nombre repetido 409', r.status === 409);
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, form: imgForm({ precio_producto: 120000, cantidad_stock: 2 }) });
   check('actualizar producto y reemplazar imagen', r.status === 200 && r.data.producto.precio_producto === 120000 && r.data.producto.imagen_producto !== img1);
   check('imagen anterior eliminada', !fs.existsSync(path.join(__dirname, '..', img1)));
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { precio_producto: -5 } }); check('actualizar con precio negativo 400', r.status === 400);
+  r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `P${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 100000, cantidad_stock: 1, id_categoria: 1 }) });
+  check('bicicleta bajo $150.000 rechazada 400', r.status === 400 && /mínimo para Bicicletas es \$150\.000/.test(r.data.message), JSON.stringify(r.data));
+  r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `P${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 1, cantidad_stock: 1, id_categoria: 3 }) });
+  check('accesorio de $1 rechazado 400', r.status === 400 && /mínimo/.test(r.data.message));
+  r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { id_categoria: 1 } }); check('pasar a Bicicletas con precio bajo 400', r.status === 400 && /mínimo/.test(r.data.message));
   r = await call('GET', '/catalogo'); check('producto nuevo visible en catálogo', r.data.productos.some((p) => p.id_producto === idProd));
   r = await call('PATCH', `/admin/productos/${idProd}/inactivar`, { token: ta }); check('inactivar producto', r.status === 200 && r.data.producto.estado_producto === 'Inactivo');
   r = await call('GET', '/catalogo'); check('inactivo no aparece en catálogo', !r.data.productos.some((p) => p.id_producto === idProd));

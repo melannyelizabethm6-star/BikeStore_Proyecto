@@ -257,7 +257,13 @@ async function openProdForm(id) {
   const opts = ADM.categorias.filter((c) => c.estado_categoria === 'Activo' || (p && c.id_categoria === p.id_categoria));
   showModal(`<h2 class="text-xl font-black mb-4 pr-10">${p ? 'Actualizar producto' : 'Registrar producto'}</h2><form onsubmit="saveProd(event,${p ? p.id_producto : 'null'})" novalidate>${inp('n-name', 'Nombre', 'text', '', 'maxlength="100"')}<div class="mb-3"><label class="block text-xs font-semibold text-gray-300 mb-1" for="n-img">Imagen del producto (JPG o PNG, máx. 5 MB)${p ? ' – opcional' : ''}</label>${p ? `<img src="${esc(assetUrl(p.imagen_url, p.nombre_categoria))}" alt="Imagen actual de ${esc(p.nombre_producto)}" class="w-20 h-20 rounded-lg object-cover mb-2">` : ''}<input id="n-img" type="file" accept="image/jpeg,image/png" class="${IC}">${slot('n-img')}</div>${sel('n-cat', 'Categoría', '<option value="">Seleccione una categoría</option>' + opts.map((c) => `<option value="${c.id_categoria}" ${p && p.id_categoria === c.id_categoria ? 'selected' : ''}>${esc(c.nombre_categoria)}</option>`).join(''))}${inp('n-stock', 'Cantidad (existencias)', 'number', '', 'min="0" max="9999" step="1" inputmode="numeric"')}${inp('n-price', 'Precio (COP)', 'number', '', 'min="0.01" max="99999999.99" step="0.01"')}<div class="mb-3"><label class="block text-xs font-semibold text-gray-300 mb-1" for="n-desc">Descripción</label><textarea id="n-desc" rows="3" maxlength="500" class="${IC}"></textarea>${slot('n-desc')}</div>${errP}<button class="w-full py-3 bg-brand-orange hover:bg-brand-orangeHover rounded-xl font-bold text-sm">${p ? 'Confirmar cambios' : 'Guardar producto'}</button></form>`);
   if (p) { $('n-name').value = p.nombre_producto; $('n-stock').value = p.cantidad_stock; $('n-price').value = p.precio_producto; $('n-desc').value = p.descripcion_producto; }
+  // Aviso del precio mínimo de la categoría elegida
+  const aviso = document.createElement('p'); aviso.id = 'n-price-min'; aviso.className = 'text-[11px] text-gray-400 mt-1';
+  $('n-price').insertAdjacentElement('afterend', aviso);
+  const verMin = () => { const c = catSel(); aviso.textContent = c ? `Precio mínimo para ${c.nombre_categoria}: ${money(c.precio_minimo)}` : ''; if (c) $('n-price').min = c.precio_minimo; };
+  $('n-cat').addEventListener('change', verMin); verMin();
 }
+const catSel = () => ADM.categorias.find((c) => String(c.id_categoria) === String(val('n-cat')));
 async function saveProd(e, id) {
   e.preventDefault(); clearErrs();
   const btn = e.submitter || e.target.querySelector('button:not([type="button"])');
@@ -268,6 +274,8 @@ async function saveProd(e, id) {
   if (stock > 9999) return ferr('n-stock', 'La cantidad máxima permitida es 9.999 unidades');
   const precio = Number(val('n-price'));
   if (!(precio > 0)) return ferr('n-price', 'El precio debe ser mayor que cero');
+  const cat = catSel();
+  if (cat && precio < cat.precio_minimo) return ferr('n-price', `El precio mínimo para ${cat.nombre_categoria} es ${money(cat.precio_minimo)}`);
   if (precio > 99999999.99) return ferr('n-price', 'El precio máximo permitido es $99.999.999,99');
   if (Math.abs(precio * 100 - Math.round(precio * 100)) > 1e-6) return ferr('n-price', 'El precio admite máximo 2 decimales');
   if (!id && !f) return ferr('n-img', 'Debe adjuntar la imagen del producto (JPG o PNG)');
@@ -291,12 +299,14 @@ async function saveProd(e, id) {
 /* ====================== Categorías (HU 19) ====================== */
 async function catHtml() {
   const l = ADM.categorias;
-  return `<div class="flex mb-4"><button onclick="openCatForm()" class="ml-auto px-4 py-2 bg-brand-orange hover:bg-brand-orangeHover text-xs font-bold rounded-xl">Registrar categoría</button></div><div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl"><table class="w-full text-sm"><thead class="text-xs text-gray-400 text-left"><tr><th scope="col" class="p-3">Nombre</th><th scope="col">Estado</th><th scope="col" class="p-3">Acciones</th></tr></thead><tbody>${l.map((c) => { const act = c.estado_categoria === 'Activo'; return `<tr class="border-t border-gray-800 ${act ? '' : 'opacity-60'}"><td class="p-3">${esc(c.nombre_categoria)}</td><td>${act ? 'Activa' : 'Inactiva'}</td><td class="p-3"><div class="flex gap-3 text-xs font-bold"><button onclick="openCatForm(${c.id_categoria})" class="text-brand-teal underline">Actualizar</button><button onclick="confirmBox('${act ? '¿Seguro de inactivar esta categoría?' : '¿Seguro de activar esta categoría?'}','${act ? 'Inactivar' : 'Activar'}',()=>estadoCat(${c.id_categoria},'${act ? 'inactivar' : 'activar'}'))" class="underline ${act ? 'text-red-400' : 'text-brand-teal'}">${act ? 'Inactivar' : 'Activar'}</button></div></td></tr>`; }).join('')}${l.length ? '' : '<tr><td colspan="3" class="p-8 text-center text-gray-400">No hay categorías registradas. Por favor registre una categoría primero</td></tr>'}</tbody></table></div>`;
+  return `<p class="text-xs text-gray-400 mb-4">Las categorías de la tienda son fijas (Bicicletas, Cascos, Accesorios y Repuestos): se pueden actualizar o inactivar, pero no se crean nuevas.</p><div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl"><table class="w-full text-sm"><thead class="text-xs text-gray-400 text-left"><tr><th scope="col" class="p-3">Nombre</th><th scope="col">Estado</th><th scope="col" class="p-3">Acciones</th></tr></thead><tbody>${l.map((c) => { const act = c.estado_categoria === 'Activo'; return `<tr class="border-t border-gray-800 ${act ? '' : 'opacity-60'}"><td class="p-3">${esc(c.nombre_categoria)}</td><td>${act ? 'Activa' : 'Inactiva'}</td><td class="p-3"><div class="flex gap-3 text-xs font-bold"><button onclick="openCatForm(${c.id_categoria})" class="text-brand-teal underline">Actualizar</button><button onclick="confirmBox('${act ? '¿Seguro de inactivar esta categoría?' : '¿Seguro de activar esta categoría?'}','${act ? 'Inactivar' : 'Activar'}',()=>estadoCat(${c.id_categoria},'${act ? 'inactivar' : 'activar'}'))" class="underline ${act ? 'text-red-400' : 'text-brand-teal'}">${act ? 'Inactivar' : 'Activar'}</button></div></td></tr>`; }).join('')}${l.length ? '' : '<tr><td colspan="3" class="p-8 text-center text-gray-400">No hay categorías registradas</td></tr>'}</tbody></table></div>`;
 }
+// Solo se actualizan categorías existentes: no se crean nuevas
 function openCatForm(id) {
-  const c = id ? ADM.categorias.find((x) => x.id_categoria === id) : null;
-  showModal(`<h2 class="text-xl font-black mb-4 pr-10">${c ? 'Actualizar categoría' : 'Registrar categoría'}</h2><form onsubmit="saveCat(event,${c ? c.id_categoria : 'null'})" novalidate>${inp('k-name', 'Nombre de la categoría', 'text', '', 'maxlength="60"')}${errP}<button class="w-full py-3 bg-brand-orange hover:bg-brand-orangeHover rounded-xl font-bold text-sm">${c ? 'Confirmar cambios' : 'Guardar categoría'}</button></form>`);
-  if (c) $('k-name').value = c.nombre_categoria;
+  const c = ADM.categorias.find((x) => x.id_categoria === id);
+  if (!c) return;
+  showModal(`<h2 class="text-xl font-black mb-4 pr-10">Actualizar categoría</h2><form onsubmit="saveCat(event,${c.id_categoria})" novalidate>${inp('k-name', 'Nombre de la categoría', 'text', '', 'maxlength="60"')}${errP}<button class="w-full py-3 bg-brand-orange hover:bg-brand-orangeHover rounded-xl font-bold text-sm">Confirmar cambios</button></form>`);
+  $('k-name').value = c.nombre_categoria;
 }
 async function saveCat(e, id) {
   e.preventDefault(); clearErrs();
@@ -304,7 +314,7 @@ async function saveCat(e, id) {
   if (faltan(['k-name'], 'El nombre de la categoría es obligatorio')) return;
   await conCarga(btn, async () => {
     try {
-      const r = await api('/admin/categorias' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', body: { nombre_categoria: val('k-name').trim() } });
+      const r = await api('/admin/categorias/' + id, { method: 'PUT', body: { nombre_categoria: val('k-name').trim() } });
       closeModal(); toast(r.message); cargarCategorias(); renderAdmin();
     } catch (er) { ferr('k-name', er.message); }
   });
