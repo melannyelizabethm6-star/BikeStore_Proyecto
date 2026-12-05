@@ -437,12 +437,15 @@ async function payOrder(e) {
 /* ====================== Mis pedidos y factura ====================== */
 async function cargarPedidos() {
   const b = $('orders-body');
+  // Altura mínima mientras carga para que el pie de página no aparezca de golpe
+  b.style.minHeight = Math.max(b.offsetHeight, Math.round(window.innerHeight * 0.7)) + 'px';
   b.innerHTML = '<p class="text-gray-400 text-sm">Cargando…</p>';
   try {
     const { pedidos } = await api('/pedidos');
     b.innerHTML = pedidos.length ? `<div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl"><table class="w-full text-sm"><thead class="text-xs text-gray-400 text-left"><tr><th scope="col" class="p-3">Pedido</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col" class="text-right">Total</th><th scope="col" class="p-3">Acciones</th></tr></thead><tbody>${pedidos.map((p) => `<tr class="border-t border-gray-800"><td class="p-3 font-bold">No. ${p.numero_pedido}</td><td>${esc(fecha(p.fecha_pedido))}</td><td><span class="text-xs font-bold px-2 py-1 rounded-md bg-brand-teal text-black">${esc(p.estado_pedido)}</span></td><td class="text-right font-bold">${money(p.total)}</td><td class="p-3"><div class="flex gap-3 text-xs font-bold"><button onclick="openOrder(${p.numero_pedido})" class="text-brand-teal underline">Ver detalle</button><button onclick="openInvoice(${p.numero_pedido})" class="text-brand-orange underline">Factura</button></div></td></tr>`).join('')}</tbody></table></div>`
       : vacioHtml('Aún no ha realizado pedidos', '<button onclick="switchView(\'catalog\')" class="mt-4 px-5 py-2.5 border border-brand-orange text-brand-orange rounded-xl text-sm font-bold">Ir al catálogo</button>');
   } catch (e) { b.innerHTML = vacioHtml(esc(e.message)); }
+  b.style.minHeight = '';
 }
 
 const tablaItems = (items) => `<div class="overflow-x-auto"><table class="w-full text-xs mb-2"><thead class="text-gray-400 text-left"><tr><th scope="col" class="py-1">Producto</th><th scope="col">Cant.</th><th scope="col" class="text-right">Precio unitario</th><th scope="col" class="text-right">Subtotal</th></tr></thead><tbody>${items.map((i) => `<tr class="border-t border-gray-800"><td class="py-1.5 pr-2">${esc(i.nombre_producto)}</td><td>${i.cantidad}</td><td class="text-right">${money(i.precio_unitario)}</td><td class="text-right">${money(i.subtotal)}</td></tr>`).join('')}</tbody></table></div>`;

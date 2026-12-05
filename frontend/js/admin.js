@@ -28,11 +28,14 @@ async function renderAdmin() {
   const tabs = [['dash', 'Tablero'], ['rep', 'Informes'], ['prod', 'Productos'], ['cat', 'Categorías'], ['users', 'Usuarios']];
   $('admin-tabs').innerHTML = tabs.map(([k, l]) => `<button onclick="goTab('${k}')" aria-pressed="${atab === k}" class="px-4 py-2 rounded-xl text-sm font-bold ${atab === k ? 'bg-brand-orange text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}">${l}</button>`).join('');
   const body = $('admin-body');
+  // Mientras carga se conserva la altura actual: así la página no se encoge y el pie de página no "salta" a la vista
+  body.style.minHeight = Math.max(body.offsetHeight, Math.round(window.innerHeight * 0.7)) + 'px';
   body.innerHTML = '<p class="text-gray-400 text-sm">Cargando…</p>';
   try {
     if (!ADM.categorias.length || atab === 'cat') await cargarCategoriasAdmin();
     body.innerHTML = await { dash: dashHtml, rep: repHtml, prod: prodHtml, cat: catHtml, users: usersHtml }[atab]();
   } catch (e) { body.innerHTML = vacio(e.message); }
+  body.style.minHeight = '';
   refreshIcons();
 }
 function goTab(k) { atab = k; renderAdmin(); }
