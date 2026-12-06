@@ -208,7 +208,10 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   check('accesorio de $1 rechazado 400', r.status === 400 && /mínimo/.test(r.data.message));
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { id_categoria: 1 } }); check('pasar a Bicicletas con precio bajo 400', r.status === 400 && /mínimo/.test(r.data.message));
   r = await call('GET', '/catalogo'); check('producto nuevo visible en catálogo', r.data.productos.some((p) => p.id_producto === idProd));
+  r = await call('POST', '/carrito/items', { token: tc, body: { id_producto: idProd, cantidad: 1 } }); check('cliente agrega el producto antes de que se inactive', r.status === 201, JSON.stringify(r.data));
   r = await call('PATCH', `/admin/productos/${idProd}/inactivar`, { token: ta }); check('inactivar producto', r.status === 200 && r.data.producto.estado_producto === 'Inactivo');
+  r = await call('PUT', `/carrito/items/${idProd}`, { token: tc, body: { cantidad: 1 } }); check('no se cambia la cantidad de un producto inactivo 409', r.status === 409 && /ya no está disponible/.test(r.data.message));
+  r = await call('DELETE', `/carrito/items/${idProd}`, { token: tc }); check('el producto inactivo sí se puede retirar del carrito', r.status === 200);
   r = await call('GET', '/catalogo'); check('inactivo no aparece en catálogo', !r.data.productos.some((p) => p.id_producto === idProd));
   r = await call('PATCH', `/admin/categorias/${idCat}/inactivar`, { token: ta }); check('inactivar categoría sin productos activos', r.status === 200);
   r = await call('PATCH', `/admin/productos/${idProd}/activar`, { token: ta }); check('no reactiva con categoría inactiva 409', r.status === 409);

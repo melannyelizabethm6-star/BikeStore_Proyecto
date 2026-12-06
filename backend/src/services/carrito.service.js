@@ -96,7 +96,13 @@ async function modificar(idUsuario, idProducto, { cantidad }) {
   if (!c) throw new AppError('Su carrito está vacío', 404);
   const [linea] = await query('SELECT * FROM contiene WHERE id_carrito = ? AND id_producto = ?', [c.id_carrito, idP]);
   if (!linea) throw new AppError('El producto no está en su carrito', 404);
-  const [p] = await query('SELECT cantidad_stock FROM producto WHERE id_producto = ?', [idP]);
+  const [p] = await query(
+    `SELECT p.nombre_producto, p.cantidad_stock, p.estado_producto, c.estado_categoria
+       FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria WHERE p.id_producto = ?`, [idP]);
+  // Un producto inactivo (o de una categoría inactiva) ya no se puede comprar: solo se puede retirar del carrito
+  if (p.estado_producto !== 'Activo' || p.estado_categoria !== 'Activo') {
+    throw new AppError(`El producto "${p.nombre_producto}" ya no está disponible. Retírelo del carrito`, 409);
+  }
   if (cant > p.cantidad_stock) {
     throw new AppError(`La cantidad solicitada supera las existencias (disponibles: ${p.cantidad_stock}). Se conserva la cantidad anterior (${linea.cantidad})`, 409);
   }
