@@ -57,10 +57,22 @@ async function lineasCarrito(idCarrito) {
       WHERE ct.id_carrito = ? ORDER BY p.nombre_producto`, [idCarrito]);
 }
 
+// Cada producto del carrito debe seguir activo y con existencias suficientes
+function validarLineas(lineas) {
+  for (const l of lineas) {
+    if (l.estado_producto !== 'Activo') throw new AppError(`El producto "${l.nombre_producto}" ya no está disponible. Retírelo del carrito`, 409);
+    if (l.cantidad > l.cantidad_stock) {
+      throw new AppError(`No hay existencias suficientes de "${l.nombre_producto}" (disponibles: ${l.cantidad_stock})`, 409);
+    }
+  }
+}
+
 async function resumen(idUsuario) {
   const c = await carritoSvc.carritoActivo(idUsuario);
   const lineas = c ? await lineasCarrito(c.id_carrito) : [];
   if (!lineas.length) throw new AppError('Su carrito está vacío. Agregue productos antes de pagar', 409);
+  // Se avisa antes de llenar el pago (no al final) si algo del carrito ya no se puede comprar
+  validarLineas(lineas);
   return {
     id_carrito: c.id_carrito,
     items: lineas.map((l) => ({ id_producto: l.id_producto, nombre_producto: l.nombre_producto, cantidad: l.cantidad,
@@ -86,12 +98,7 @@ async function pagar(idUsuario, body) {
   if (!metodo || metodo.estado_metodo !== 'Activo') throw new AppError('El método de pago no existe o no está activo', 400);
   const numeroClave = validarDatosMetodo(metodo.nombre_metodo, body);
 
-  for (const l of lineas) {
-    if (l.estado_producto !== 'Activo') throw new AppError(`El producto "${l.nombre_producto}" ya no está disponible. Retírelo del carrito`, 409);
-    if (l.cantidad > l.cantidad_stock) {
-      throw new AppError(`No hay existencias suficientes de "${l.nombre_producto}" (disponibles: ${l.cantidad_stock})`, 409);
-    }
-  }
+  validarLineas(lineas);
 
   // Simulación: se rechaza si el número termina en 0000. No se crea pedido y el carrito se conserva.
   if (numeroClave.endsWith('0000')) {

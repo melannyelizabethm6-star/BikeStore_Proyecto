@@ -217,9 +217,10 @@ export function AppProvider({ children }) {
     if (esAdmin()) { toast(MSG_ADMIN_COMPRA, false); return; }
     if (!cartRef.current.items.length) { toast('Tu carrito está vacío', false); return; }
     if (!userRef.current) { setCartOpen(false); toast('Inicia sesión para finalizar tu compra', false); openAuth('login', true); return; }
-    setCartOpen(false);
     let r;
-    try { r = (await api('/pedidos/resumen')).resumen; } catch (e) { toast(e.message, false); return; }
+    // Si algo del carrito ya no se puede comprar, el carrito queda abierto y actualizado para corregirlo
+    try { r = (await api('/pedidos/resumen')).resumen; } catch (e) { toast(e.message, false); cargarCarrito(); return; }
+    setCartOpen(false);
     showModal(<Checkout r={r} />);
   }
 
