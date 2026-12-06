@@ -34,6 +34,14 @@ async function obtener(id) {
 function validarCampos({ nombre_producto, descripcion_producto, precio_producto, cantidad_stock, id_categoria }, parcial = false) {
   const req = { nombre_producto, descripcion_producto, precio_producto, cantidad_stock, id_categoria };
   if (!parcial && Object.values(req).some(esVacio)) throw new AppError(MSG_INCOMPLETO, 400);
+  // Nombre y descripción deben ser texto; precio, cantidad y categoría, números (true u objetos no sirven)
+  if ([nombre_producto, descripcion_producto].some((v) => v !== undefined && typeof v !== 'string')) {
+    throw new AppError('El nombre y la descripción deben ser texto', 400);
+  }
+  if ([precio_producto, cantidad_stock, id_categoria].some((v) => v !== undefined && typeof v !== 'number' && typeof v !== 'string')) {
+    throw new AppError('El precio, la cantidad y la categoría deben ser números', 400);
+  }
+  if (id_categoria !== undefined && !/^\s*\d+\s*$/.test(String(id_categoria))) throw new AppError('La categoría seleccionada no existe', 400);
   if (nombre_producto !== undefined) {
     if (esVacio(nombre_producto)) throw new AppError(MSG_INCOMPLETO, 400);
     if (String(nombre_producto).trim().length > 100) throw new AppError('El nombre admite máximo 100 caracteres', 400);
