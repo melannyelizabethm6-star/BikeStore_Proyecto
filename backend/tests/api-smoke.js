@@ -23,7 +23,7 @@ function check(nombre, cond, extra = '') {
 const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   const f = new FormData();
   Object.entries(campos).forEach(([k, v]) => f.append(k, String(v)));
-  const p = path.join(__dirname, '..', '..', 'frontend', 'img', 'productos', 'ejemplo-casco.png');
+  const p = path.join(__dirname, '..', '..', 'frontend', 'public', 'img', 'productos', 'ejemplo-casco.png');
   f.append('imagen_producto', new Blob([fs.readFileSync(p)], { type: mime }), archivo);
   return f;
 };

@@ -1,7 +1,7 @@
 # Bike Store - Backend y Frontend
 
 Este es el proyecto Bike Store, una tienda de bicicletas que hicimos para el SENA (ADSO).
-El backend es una API hecha con Node.js, Express y MySQL. El frontend son páginas en HTML y JavaScript que están en la carpeta `../frontend` y se abren desde el mismo servidor en `http://localhost:3000`.
+El backend es una API hecha con Node.js, Express y MySQL. El frontend está hecho con **React** (con Vite y Tailwind) en la carpeta `../frontend`. Se compila a `frontend/dist` y el mismo servidor lo abre en `http://localhost:3000`.
 
 La base de datos la hicimos siguiendo nuestro ER, MER y diccionario de datos (9 tablas y 8 relaciones, sin ciclos cerrados). Las contraseñas y la respuesta de la pregunta personal se guardan cifradas con bcrypt y para las sesiones usamos JWT.
 
@@ -11,22 +11,27 @@ Equipo: Melanny Elizabeth Martinez Delgado, Jose Luis Caicedo Vergara y Gaby Ale
 
 - Node.js 18 o más nuevo (lo probamos con Node 22 y 24).
 - MySQL 8 o más nuevo (lo probamos con MySQL 8 y 9.7). Puede ser con Workbench o por consola.
-- Un navegador actualizado. El frontend carga Tailwind, la letra Inter y los iconos Lucide de internet, así que necesita conexión.
+- Un navegador actualizado. Tailwind, React y los iconos (lucide-react) ya van dentro de la compilación; solo la letra Inter y las fotos de la portada se cargan de internet.
 - VS Code con la extensión Ramcrack Request, que es la que usamos para probar la API.
 
 ## 2. Cómo están organizadas las carpetas
 
 ```
-frontend/                     # la tienda web (se abre en http://localhost:3000)
-├── index.html                # inicio, catálogo, mis pedidos y administración
-├── css/styles.css            # estilos (modo claro y oscuro)
-└── js/
-    ├── api.js                # se conecta con la API (fetch + token)
-    ├── ui.js                 # ventanas, formularios, avisos y tema
-    ├── legal.js              # términos y condiciones y política de datos (habeas data)
-    ├── tienda.js             # catálogo, carrito, cuenta, pago, pedidos y factura
-    ├── admin.js              # tablero, informes, productos, categorías y usuarios
-    └── diseno.js             # portada, filtros laterales, pantalla de carga y botones subir/bajar
+frontend/                     # la tienda web en React (se abre en http://localhost:3000)
+├── index.html                # página base: pantalla de carga y <div id="root">
+├── package.json              # React 18, Vite 6, Tailwind 3.4 y lucide-react
+├── vite.config.js            # en desarrollo manda /api y /uploads al backend (puerto 3000)
+├── tailwind.config.js        # colores de la marca y modo oscuro
+├── public/img/productos/     # imágenes de ejemplo por categoría
+├── dist/                     # tienda ya compilada (la sirve Express); se genera con npm run build
+└── src/
+    ├── main.jsx, App.jsx     # arranque y estructura (cabecera, vista, ventanas, pie)
+    ├── store.jsx             # estado global: sesión, carrito, filtros, vistas y avisos
+    ├── styles.css            # estilos propios (modo claro y oscuro)
+    ├── lib/                  # api.js (fetch + token) y formato.js (pesos, fechas, validaciones)
+    ├── components/           # cabecera, pie, producto, carrito, cuenta, pago y factura, legal
+    ├── views/                # Inicio, Catálogo y Mis pedidos
+    └── admin/                # tablero, informes, productos, categorías y usuarios
 sql/                          # está afuera de backend/
 └── bikestore_completo.sql    # crea la base de datos y la llena con todos los datos
 backend/
@@ -102,9 +107,19 @@ Si sale un error de conexión, revise el usuario y la contraseña del `.env` y q
 
 ### Paso 4: abrir la tienda
 
-Con el servidor prendido abra `http://localhost:3000` en el navegador. Esta es la forma recomendada.
+Con el servidor prendido abra `http://localhost:3000` en el navegador. La tienda compilada ya viene en `frontend/dist`, así que no hace falta nada más.
 
-También se puede abrir `frontend/index.html` con Live Server (puerto 5500) o como archivo normal. En ese caso `js/api.js` llama a `http://localhost:3000/api`, así que el backend tiene que estar prendido igual.
+Si cambia algo del frontend (carpeta `frontend/src`), vuelva a compilarlo:
+
+```bash
+cd ../frontend
+npm i            # solo la primera vez
+npm run build    # deja la tienda nueva en frontend/dist
+```
+
+Para trabajar en el frontend viendo los cambios al instante, con el backend prendido ejecute `npm run dev` dentro de `frontend` y abra `http://localhost:5173`. Si falta `frontend/dist`, `http://localhost:3000` muestra un aviso para compilar.
+
+Ya no se usa Live Server: React necesita compilarse.
 
 ### Paso 5 (opcional): abrir la tienda desde otro dispositivo
 
@@ -122,7 +137,7 @@ Cosas a tener en cuenta:
 - La primera vez que Node arranca, Windows pregunta si lo deja pasar por el firewall. Hay que darle Permitir. Si no se hizo y el otro dispositivo no carga la página, ejecute esto en PowerShell como administrador:
   `New-NetFirewallRule -DisplayName "Bike Store 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow`
 - En algunas redes, como las del SENA o de universidades, el Wi-Fi no deja que los dispositivos se vean entre sí. En ese caso funciona con la zona Wi-Fi (hotspot) del celular.
-- Use siempre la dirección con `:3000`. Si abre la página con Live Server en el otro dispositivo, no va a encontrar la API.
+- Use siempre la dirección con `:3000`.
 
 ### 3.1 Qué hace cada parte del frontend
 
