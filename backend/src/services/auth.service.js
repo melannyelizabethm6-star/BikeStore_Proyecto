@@ -16,7 +16,14 @@ async function registrar({ nombre_usuario, correo_usuario, password_usuario, id_
   if ([nombre_usuario, correo_usuario, password_usuario, id_pregunta, respuesta_usuario].some(esVacio)) {
     throw new AppError(MSG_INCOMPLETO, 400);
   }
+  if ([nombre_usuario, correo_usuario, password_usuario, respuesta_usuario].some((v) => typeof v !== 'string')) {
+    throw new AppError('Los datos del registro deben ser texto', 400);
+  }
+  // Mismos límites que las columnas de la BD (nombre 100 y correo 120)
+  if (nombre_usuario.trim().length > 100) throw new AppError('El nombre admite máximo 100 caracteres', 400);
+  if (correo_usuario.trim().length > 120) throw new AppError('El correo electrónico admite máximo 120 caracteres', 400);
   if (!esCorreo(correo_usuario)) throw new AppError('El correo electrónico no tiene un formato válido', 400);
+  if (!/^\d+$/.test(String(id_pregunta))) throw new AppError('La pregunta personal seleccionada no existe', 400);
   validarPasswordNueva(password_usuario);
   const rta = normalizarRespuesta(respuesta_usuario);
   if (rta.length < 3) throw new AppError('La respuesta a la pregunta personal debe tener mínimo 3 caracteres', 400);
@@ -40,7 +47,8 @@ async function registrar({ nombre_usuario, correo_usuario, password_usuario, id_
 
 async function login({ correo_usuario, password_usuario }) {
   if (esVacio(correo_usuario) || esVacio(password_usuario)) throw new AppError(MSG_INCOMPLETO, 400);
-  const [u] = await query('SELECT * FROM usuario WHERE correo_usuario = ?', [String(correo_usuario).trim().toLowerCase()]);
+  if (typeof correo_usuario !== 'string' || typeof password_usuario !== 'string') throw new AppError('Correo o contraseña incorrectos', 401);
+  const [u] = await query('SELECT * FROM usuario WHERE correo_usuario = ?', [correo_usuario.trim().toLowerCase()]);
   const ok = u && (await bcrypt.compare(password_usuario, u.password_usuario));
   if (!ok) throw new AppError('Correo o contraseña incorrectos', 401);
   if (u.estado_usuario !== 'Activo') {

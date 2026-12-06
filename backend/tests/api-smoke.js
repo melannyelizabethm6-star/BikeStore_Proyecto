@@ -57,12 +57,16 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: 'abc', id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('contraseña débil 400', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: 'Aa1*' + 'x'.repeat(61), id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('contraseña de 65 caracteres 400', r.status === 400 && /máximo 64/.test(r.data.message));
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'ab' } }); check('respuesta corta 400', r.status === 400);
+  r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'N'.repeat(101), correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('nombre de 101 caracteres 400 (no 500)', r.status === 400);
+  r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: 'a'.repeat(110) + '@correo.com', password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('correo de 121 caracteres 400 (no 500)', r.status === 400);
+  r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: PW, id_pregunta: '1abc', respuesta_usuario: 'Rocky' } }); check('id_pregunta no numérico 400 (no 500)', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Cliente Prueba', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: '  Rocky ' } }); check('registro exitoso 201', r.status === 201);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Cliente Prueba', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('correo duplicado 409', r.status === 409);
 
   console.log('\n[Login HU 02]');
   r = await call('POST', '/auth/login', { body: { correo_usuario: correo, password_usuario: 'Incorrecta1*' } }); check('credenciales incorrectas 401', r.status === 401);
   r = await call('POST', '/auth/login', { body: { correo_usuario: correo } }); check('login incompleto 400', r.status === 400);
+  r = await call('POST', '/auth/login', { body: { correo_usuario: correo, password_usuario: { a: 1 } } }); check('login con contraseña que no es texto 401 (no 500)', r.status === 401);
   r = await call('POST', '/auth/login', { body: { correo_usuario: correo, password_usuario: PW } });
   check('login cliente + redirección', r.status === 200 && r.data.redireccion === '/catalogo');
   const tc = r.data.token;
