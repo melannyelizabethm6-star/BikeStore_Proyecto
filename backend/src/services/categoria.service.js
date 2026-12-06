@@ -22,7 +22,9 @@ async function crear() {
 async function actualizar(id, { nombre_categoria }) {
   await obtener(id);
   if (esVacio(nombre_categoria)) throw new AppError(MSG_INCOMPLETO, 400);
-  const nombre = String(nombre_categoria).trim();
+  // Debe ser texto: un objeto renombraría la categoría a "[object Object]"
+  if (typeof nombre_categoria !== 'string') throw new AppError('El nombre de la categoría debe ser texto', 400);
+  const nombre = nombre_categoria.trim();
   if (nombre.length > 60) throw new AppError('El nombre de la categoría admite máximo 60 caracteres', 400);
   const [dup] = await query('SELECT id_categoria FROM categoria WHERE nombre_categoria = ? AND id_categoria <> ?', [nombre, id]);
   if (dup) throw new AppError('Ya existe una categoría con ese nombre', 409);

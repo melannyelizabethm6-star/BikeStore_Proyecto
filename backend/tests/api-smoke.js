@@ -159,6 +159,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
 
   console.log('\n[Admin: categorías HU 19]');
   r = await call('POST', '/admin/categorias', { token: ta, body: { nombre_categoria: `Cat${sufijo}` } }); check('crear categoría no permitido 403', r.status === 403, JSON.stringify(r.data));
+  r = await call('PUT', '/admin/categorias/1', { token: ta, body: { nombre_categoria: { a: 1 } } }); check('nombre de categoría que no es texto 400 (no se renombra a [object Object])', r.status === 400);
   r = await call('GET', '/admin/categorias', { token: ta });
   check('categorías con precio mínimo', r.data.categorias.find((c) => c.id_categoria === 1).precio_minimo === 150000 && r.data.categorias.find((c) => c.id_categoria === 2).precio_minimo === 30000);
   // Categoría temporal solo para probar reglas (se crea directo en la BD y la borra limpiar-pruebas.js)
