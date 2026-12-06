@@ -234,6 +234,9 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('GET', '/admin/informes/productos-mas-vendidos', { token: ta }); check('productos más vendidos', r.data.informe.productos.length >= 1);
   r = await call('GET', '/admin/informes/pedidos?fecha_inicio=2000-01-01&fecha_fin=2100-01-01', { token: ta }); check('informe de pedidos con rango', r.data.informe.cantidad_pedidos >= 2);
   r = await call('GET', '/admin/informes/ventas?fecha_inicio=2030-01-02&fecha_fin=2030-01-01', { token: ta }); check('rango inválido 400', r.status === 400 && /fecha inicial/.test(r.data.message));
+  r = await call('GET', '/admin/informes/ventas?fecha_inicio=2026-02-30', { token: ta }); check('fecha que no existe (30 de febrero) 400', r.status === 400);
+  r = await call('GET', '/admin/informes/ventas?fecha_fin=2026-13-01', { token: ta }); check('mes 13 no existe 400', r.status === 400);
+  r = await call('GET', '/admin/informes/ventas?fecha_inicio=2024-02-29&fecha_fin=2024-03-01', { token: ta }); check('29 de febrero en año bisiesto sí es válido', r.status === 200);
   r = await call('GET', '/admin/informes/ventas?fecha_inicio=2001-01-01&fecha_fin=2001-01-02', { token: ta }); check('sin datos -> mensaje', r.status === 200 && r.data.informe.mensaje);
   r = await call('GET', '/admin/informes/exportar?tipo=ventas&formato=excel', { token: ta, raw: true }); check('exportar Excel', r.status === 200 && r.buf.slice(0, 2).toString() === 'PK');
   r = await call('GET', '/admin/informes/exportar?tipo=productos-mas-vendidos&formato=pdf', { token: ta, raw: true }); check('exportar PDF', r.status === 200 && r.buf.slice(0, 4).toString() === '%PDF');
