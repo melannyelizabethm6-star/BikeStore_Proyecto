@@ -70,7 +70,9 @@ async function resumen(idUsuario) {
 async function pagar(idUsuario, body) {
   const { id_metodo_pago, direccion_envio } = body;
   if (esVacio(id_metodo_pago) || esVacio(direccion_envio)) throw new AppError(MSG_INCOMPLETO, 400);
-  const direccion = String(direccion_envio).trim();
+  // La dirección debe ser texto (un objeto se guardaría como "[object Object]")
+  if (typeof direccion_envio !== 'string') throw new AppError('La dirección de envío debe ser un texto', 400);
+  const direccion = direccion_envio.trim();
   if (direccion.length > 200) throw new AppError('La dirección admite máximo 200 caracteres', 400);
 
   const c = await carritoSvc.carritoActivo(idUsuario);

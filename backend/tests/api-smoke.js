@@ -130,6 +130,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   check('pago rechazado (termina en 0000) 402, sin pedido', r.status === 402);
   r = await call('GET', '/pedidos', { token: tc }); check('sigue sin pedidos', r.data.pedidos.length === 0);
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: 'Calle 1 # 2-3', numero_celular: '123' } }); check('celular inválido 400', r.status === 400);
+  r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: { calle: 1 }, numero_celular: '3001234567' } }); check('dirección que no es texto 400 (no se guarda [object Object])', r.status === 400);
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: 'Calle 1 # 2-3', numero_celular: '3001234567' } });
   check('pago Nequi aprobado 201', r.status === 201 && r.data.pedido.estado_pedido === 'Pagado' && r.data.pedido.metodo_pago === 'Nequi', JSON.stringify(r.data));
   const numero = r.data.pedido.numero_pedido;
