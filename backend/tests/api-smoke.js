@@ -48,6 +48,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   const idDetalle = (await call('GET', '/catalogo')).data.productos[0].id_producto; // cualquier producto activo
   r = await call('GET', `/catalogo/${idDetalle}`); check('detalle de producto', r.status === 200 && r.data.producto.id_producto === idDetalle);
   r = await call('GET', '/catalogo/99999'); check('detalle inexistente 404', r.status === 404);
+  r = await call('GET', '/catalogo/abc'); check('detalle con id no numérico 404 (no 500)', r.status === 404);
 
   console.log('\n[Registro HU 01]');
   r = await call('GET', '/auth/preguntas'); check('lista de 5 preguntas', r.data.preguntas.length === 5);
@@ -74,6 +75,9 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   console.log('\n[Control de acceso por rol]');
   r = await call('GET', '/admin/productos', { token: tc }); check('cliente no entra a /admin 403', r.status === 403);
   r = await call('GET', '/carrito', { token: ta }); check('admin no usa carrito 403', r.status === 403);
+  r = await call('GET', '/admin/productos/abc', { token: ta }); check('admin: producto con id no numérico 404 (no 500)', r.status === 404);
+  r = await call('PATCH', '/admin/usuarios/abc/estado', { token: ta, body: { estado_usuario: 'Activo' } }); check('admin: usuario con id no numérico 404 (no 500)', r.status === 404);
+  r = await call('GET', '/admin/productos?categoria=abc', { token: ta }); check('admin: filtro de categoría no numérico 400 (no 500)', r.status === 400);
 
   console.log('\n[Recuperación de contraseña HU 03]');
   r = await call('POST', '/auth/recuperar/pregunta', { body: { correo_usuario: 'noexiste@x.com' } }); check('correo inexistente 404', r.status === 404);
@@ -132,6 +136,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('GET', `/pedidos/${numero}/factura`, { token: tc }); check('factura JSON con número propio', r.status === 200 && /^FAC-/.test(r.data.factura.numero_factura));
   r = await call('GET', `/pedidos/${numero}/factura/pdf`, { token: tc, raw: true }); check('factura PDF', r.status === 200 && r.buf.slice(0, 4).toString() === '%PDF');
   r = await call('GET', '/pedidos/99999', { token: tc }); check('pedido ajeno/inexistente 404', r.status === 404);
+  r = await call('GET', '/pedidos/abc/factura', { token: tc }); check('factura con número no numérico 404 (no 500)', r.status === 404);
   // segundo pedido con tarjeta
   await call('POST', '/carrito/items', { token: tc, body: { id_producto: 6, cantidad: 1 } });
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 1, direccion_envio: 'Carrera 5 # 6-7', numero_tarjeta: '4111 1111 1111 1111', nombre_titular: 'Cliente Prueba', fecha_vencimiento: '12/39', codigo_seguridad: '123' } });

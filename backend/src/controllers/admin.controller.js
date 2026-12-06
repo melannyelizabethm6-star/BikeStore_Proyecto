@@ -4,7 +4,14 @@ const usuario = require('../services/usuario.service');
 const informe = require('../services/informe.service');
 const { borrarImagen } = require('../middlewares/upload.middleware');
 const wrap = (fn) => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
-const id = (req) => Number(req.params.id);
+const AppError = require('../utils/AppError');
+// Id de la URL: si no es un entero positivo (por ejemplo /admin/productos/abc) el registro no existe
+const NO_EXISTE = { productos: 'El producto no existe', categorias: 'La categoría no existe', usuarios: 'El usuario no existe' };
+const id = (req) => {
+  const n = Number(req.params.id);
+  if (!/^\d+$/.test(req.params.id) || n <= 0) throw new AppError(NO_EXISTE[req.path.split('/')[1]] || 'El registro no existe', 404);
+  return n;
+};
 
 module.exports = {
   // Productos

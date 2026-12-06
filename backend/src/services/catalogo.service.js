@@ -26,6 +26,8 @@ async function listar({ categoria, buscar, orden }) {
 }
 
 async function detalle(id) {
+  // Un id que no es entero positivo (por ejemplo /catalogo/abc) no existe
+  if (!Number.isInteger(id) || id <= 0) throw new AppError('El producto no existe o no está disponible en el catálogo', 404);
   const [p] = await query(
     `SELECT p.*, c.nombre_categoria FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria
       WHERE p.id_producto = ? AND p.estado_producto = 'Activo' AND c.estado_categoria = 'Activo'`, [id]);

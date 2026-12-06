@@ -134,6 +134,8 @@ async function cabecera(numero) {
 }
 
 async function obtener(idUsuario, numero) {
+  // Un número que no es entero positivo (por ejemplo /pedidos/abc) no existe
+  if (!Number.isInteger(numero) || numero <= 0) throw new AppError('El pedido no existe', 404);
   const p = await cabecera(numero);
   if (!p || p.id_usuario !== idUsuario) throw new AppError('El pedido no existe', 404);
   const items = await lineasCarrito(p.id_carrito);

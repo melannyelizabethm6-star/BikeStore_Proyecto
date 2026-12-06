@@ -16,7 +16,10 @@ async function listar({ estado, categoria, buscar }) {
     if (!['Activo', 'Inactivo'].includes(estado)) throw new AppError("Estado inválido (use 'Activo' o 'Inactivo')", 400);
     where.push('p.estado_producto = ?'); params.push(estado);
   }
-  if (categoria) { where.push('p.id_categoria = ?'); params.push(Number(categoria)); }
+  if (categoria) {
+    if (!/^\d+$/.test(String(categoria))) throw new AppError('La categoría debe ser un número (id_categoria)', 400);
+    where.push('p.id_categoria = ?'); params.push(Number(categoria));
+  }
   if (buscar) { where.push('p.nombre_producto LIKE ?'); params.push(`%${String(buscar).trim()}%`); }
   const rows = await query(`${BASE} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.id_producto`, params);
   return rows.map(productoPublico);
