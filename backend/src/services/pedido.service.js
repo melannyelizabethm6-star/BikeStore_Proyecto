@@ -28,6 +28,9 @@ function validarDatosMetodo(nombre, d) {
     if (!/^\d{12,19}$/.test(num)) throw new AppError('El número de tarjeta debe tener entre 12 y 19 dígitos', 400);
     const esAmex = /^3[47]/.test(num);
     if (esAmex && num.length !== 15) throw new AppError('Las tarjetas American Express tienen 15 dígitos', 400);
+    // Titular: nombre como aparece en la tarjeta (solo letras y espacios, de 3 a 100 caracteres)
+    const titular = String(d.nombre_titular).trim();
+    if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{3,100}$/.test(titular)) throw new AppError('El nombre del titular debe tener solo letras (de 3 a 100 caracteres)', 400);
     const m = String(d.fecha_vencimiento).trim().match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
     if (!m) throw new AppError('La fecha de vencimiento debe tener el formato MM/AA', 400);
     const ahora = new Date();

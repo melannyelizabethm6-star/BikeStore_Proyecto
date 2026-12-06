@@ -42,7 +42,7 @@ export default function Checkout({ r }) {
     }
     if (faltan(['c-addr', ...m.campos_requeridos.map((c) => 'p-' + c)], 'Campo obligatorio')) { f.setFormErr('Por favor complete todos los datos requeridos para continuar'); return; }
     if (m.campos_requeridos.includes('numero_tarjeta')) {
-      const e2 = errorTarjeta(v['p-numero_tarjeta'], v['p-fecha_vencimiento'], v['p-codigo_seguridad']);
+      const e2 = errorTarjeta(v['p-numero_tarjeta'], v['p-fecha_vencimiento'], v['p-codigo_seguridad'], v['p-nombre_titular']);
       if (e2) { fail(e2[0], e2[1]); return; }
     }
     const body = { id_metodo_pago: m.id_metodo_pago, direccion_envio: v['c-addr'].trim() };

@@ -16,10 +16,11 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* Mismas reglas que el backend (como en las tarjetas reales): número de 12 a 19 dígitos,
    American Express (34/37) de 15 con código de 4; las demás con código de 3; MM/AA con mes 01–12 y sin vencer. */
-export function errorTarjeta(numero, venc, codigo) {
+export function errorTarjeta(numero, venc, codigo, titular = '') {
   const n = String(numero).replace(/\D/g, ''), amex = /^3[47]/.test(n);
   if (n.length < 12 || n.length > 19) return ['p-numero_tarjeta', 'El número de tarjeta debe tener entre 12 y 19 dígitos'];
   if (amex && n.length !== 15) return ['p-numero_tarjeta', 'Las tarjetas American Express tienen 15 dígitos'];
+  if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{3,100}$/.test(String(titular).trim())) return ['p-nombre_titular', 'El nombre del titular debe tener solo letras (de 3 a 100 caracteres)'];
   const f = String(venc).trim().match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
   if (!f) return ['p-fecha_vencimiento', 'La fecha de vencimiento debe tener el formato MM/AA'];
   const hoy = new Date(), anio = 2000 + Number(f[2]), mes = Number(f[1]);
