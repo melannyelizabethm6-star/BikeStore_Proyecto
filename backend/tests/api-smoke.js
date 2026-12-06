@@ -103,6 +103,8 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('POST', '/carrito/items', { token: tc, body: { id_producto: 4, cantidad: 1 } }); check('segundo producto', r.data.carrito.items.length === 2);
   r = await call('PUT', '/carrito/items/3', { token: tc, body: { cantidad: 99 } }); check('modificar sobre stock 409', r.status === 409);
   r = await call('PUT', '/carrito/items/3', { token: tc, body: { cantidad: 0 } }); check('cantidad 0 inválida 400', r.status === 400);
+  r = await call('PUT', '/carrito/items/3', { token: tc, body: { cantidad: true } }); check('cantidad true no cuenta como 1 (400)', r.status === 400);
+  r = await call('PUT', '/carrito/items/3', { token: tc, body: { cantidad: [1] } }); check('cantidad [1] no cuenta como 1 (400)', r.status === 400);
   r = await call('PUT', '/carrito/items/3', { token: tc, body: { cantidad: 2 } }); check('modificar cantidad y total', r.status === 200 && r.data.carrito.total_carrito === 185000 * 2 + 45000);
   r = await call('DELETE', '/carrito/items/4', { token: tc }); check('eliminar producto', r.status === 200 && r.data.carrito.items.length === 1 && r.data.carrito.total_carrito === 370000);
   // El carrito se conserva al cerrar sesión: con un inicio de sesión nuevo siguen los mismos productos

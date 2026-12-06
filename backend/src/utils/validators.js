@@ -23,7 +23,8 @@ function validarPasswordNueva(pw) {
 }
 
 function enteroPositivo(v, nombre = 'El valor') {
-  const n = Number(v);
+  // Solo números o texto con dígitos: true, [1] u objetos no se convierten en 1
+  const n = typeof v === 'number' || (typeof v === 'string' && /^\s*\d+\s*$/.test(v)) ? Number(v) : NaN;
   if (!Number.isInteger(n) || n <= 0) throw new AppError(`${nombre} debe ser un número entero mayor que cero`, 400);
   return n;
 }
