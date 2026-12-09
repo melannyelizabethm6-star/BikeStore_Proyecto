@@ -53,11 +53,13 @@ export default function AuthModal({ mode, nota = '', correo = '', rec = { correo
       try {
         if (mode === 'register') {
           if (faltan(['a-name', 'a-email', 'a-pass', 'a-pass2', 'a-q', 'a-ans'])) return;
+          if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/.test(v['a-name'].trim())) return fail('a-name', 'El nombre solo puede tener letras y espacios');
           if (!EMAIL_RE.test(em)) return fail('a-email', 'El correo electrónico no tiene un formato válido');
           if (pwLargo(pw)) return fail('a-pass', 'La contraseña puede tener máximo 64 caracteres');
           if (!pwOk(pw)) return fail('a-pass', PW_ERR);
           if (pw !== v['a-pass2']) return fail('a-pass2', 'Las contraseñas no coinciden');
           if (String(v['a-ans']).trim().length < 3) return fail('a-ans', 'La respuesta a la pregunta personal debe tener mínimo 3 caracteres');
+          if (String(v['a-ans']).trim().length > 64) return fail('a-ans', 'La respuesta a la pregunta personal admite máximo 64 caracteres');
           if (!v['a-acepta']) return fail('a-acepta', 'Debe aceptar los Términos y condiciones y autorizar el tratamiento de sus datos para crear la cuenta');
           const r = await api('/auth/registro', { method: 'POST', auth: false, body: { nombre_usuario: v['a-name'].trim(), correo_usuario: em, password_usuario: pw, id_pregunta: Number(v['a-q']), respuesta_usuario: v['a-ans'] } });
           toast(r.message);
@@ -111,7 +113,7 @@ export default function AuthModal({ mode, nota = '', correo = '', rec = { correo
           {campo('a-pass', 'Contraseña', 'password', '', { autoComplete: 'current-password' })}
         </>}
         {mode === 'register' && <>
-          {campo('a-name', 'Nombre', 'text', '', { autoComplete: 'name', maxLength: 100 })}
+          {campo('a-name', 'Nombre', 'text', '', { autoComplete: 'name', maxLength: 100, help: 'Solo letras y espacios, máximo 100 caracteres.' })}
           {campo('a-email', 'Correo electrónico', 'email', 'correo@ejemplo.com', { autoComplete: 'email', maxLength: 120 })}
           {campo('a-pass', 'Contraseña', 'password', '', { autoComplete: 'new-password', maxLength: 64, help: PW_HELP })}
           {campo('a-pass2', 'Confirmar contraseña', 'password', '', { autoComplete: 'new-password', maxLength: 64 })}
@@ -119,7 +121,7 @@ export default function AuthModal({ mode, nota = '', correo = '', rec = { correo
             <option value="">Seleccione una pregunta</option>
             {preguntas.map((q) => <option key={q.id_pregunta} value={q.id_pregunta}>{q.texto_pregunta}</option>)}
           </SelectField>
-          {campo('a-ans', 'Respuesta a la pregunta personal', 'text', '', { autoComplete: 'off', help: 'Mínimo 3 caracteres. No distingue mayúsculas ni espacios al inicio o al final.' })}
+          {campo('a-ans', 'Respuesta a la pregunta personal', 'text', '', { autoComplete: 'off', maxLength: 64, help: 'De 3 a 64 caracteres. No distingue mayúsculas ni espacios al inicio o al final.' })}
           {/* Autorización de datos personales (Ley 1581 de 2012, art. 9): casilla obligatoria, sin marcar por defecto */}
           <div className="mb-4">
             <label className="flex items-start gap-2 text-xs text-gray-300 cursor-pointer">
@@ -133,7 +135,7 @@ export default function AuthModal({ mode, nota = '', correo = '', rec = { correo
         {mode === 'recover2' && <>
           <p className="text-xs font-semibold text-gray-300 mb-1">Su pregunta personal</p>
           <p className="mb-3 px-3 py-2.5 rounded-xl border border-gray-700 text-sm font-semibold">{rec.pregunta}</p>
-          {rec.token ? <p className="ok-note">✔ Respuesta verificada. Defina su nueva contraseña.</p> : campo('a-ans', 'Respuesta', 'text', '', { autoComplete: 'off' })}
+          {rec.token ? <p className="ok-note">✔ Respuesta verificada. Defina su nueva contraseña.</p> : campo('a-ans', 'Respuesta', 'text', '', { autoComplete: 'off', maxLength: 64 })}
           {campo('a-pass', 'Nueva contraseña', 'password', '', { autoComplete: 'new-password', maxLength: 64, help: PW_HELP })}
           {campo('a-pass2', 'Confirmar nueva contraseña', 'password', '', { autoComplete: 'new-password', maxLength: 64 })}
         </>}

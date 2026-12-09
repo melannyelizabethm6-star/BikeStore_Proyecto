@@ -223,7 +223,7 @@ El tablero y los informes se pueden filtrar así: `?fecha_inicio=2026-01-01&fech
 { "nombre_usuario": "Ana Pérez", "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*", "id_pregunta": 1, "respuesta_usuario": "Rocky" }
 ```
 
-   Debe responder 201. También pruebe los errores: correo repetido da 409, contraseña "abc" da 400, contraseña de más de 64 caracteres da 400 y campos vacíos da 400. La contraseña debe tener **entre 8 y 64 caracteres** (máx. 72 bytes, el límite de bcrypt) con mayúscula, minúscula, número y carácter especial; el formulario no deja escribir más de 64.
+   Debe responder 201. También pruebe los errores: correo repetido da 409, contraseña "abc" da 400, contraseña de más de 64 caracteres da 400 y campos vacíos da 400. La contraseña debe tener **entre 8 y 64 caracteres** (máx. 72 bytes, el límite de bcrypt) con mayúscula, minúscula, número y carácter especial; el formulario no deja escribir más de 64. El nombre solo admite letras (con tildes, ü y ñ) y espacios, hasta 100 caracteres: "Ana Pérez 2" o "Ana_Pérez" dan 400. La respuesta a la pregunta personal va de 3 a 64 caracteres (sin contar espacios a los lados): con 65 da 400.
 
 3. `POST {{base_url}}/auth/login` con `{ "correo_usuario": "ana@correo.com", "password_usuario": "Cliente123*" }`. Guarde `json.token` en `token_cliente`. En la respuesta sale `redireccion: "/catalogo"`.
 4. Haga login con el admin: `{ "correo_usuario": "admin@bikestore.com", "password_usuario": "Admin123*" }` y guarde el token en `token_admin`. Aquí sale `redireccion: "/admin/tablero"`.
@@ -313,7 +313,7 @@ Con el servidor prendido, en otra terminal dentro de `backend/`:
 npm run test:api
 ```
 
-Hace 118 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
+Hace 144 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
 
 Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
 

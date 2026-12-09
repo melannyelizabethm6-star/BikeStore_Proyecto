@@ -21,12 +21,16 @@ async function registrar({ nombre_usuario, correo_usuario, password_usuario, id_
   }
   // Mismos límites que las columnas de la BD (nombre 100 y correo 120)
   if (nombre_usuario.trim().length > 100) throw new AppError('El nombre admite máximo 100 caracteres', 400);
+  // El nombre de una persona: solo letras (con tildes, ü y ñ) y espacios
+  if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/.test(nombre_usuario.trim())) throw new AppError('El nombre solo puede tener letras y espacios', 400);
   if (correo_usuario.trim().length > 120) throw new AppError('El correo electrónico admite máximo 120 caracteres', 400);
   if (!esCorreo(correo_usuario)) throw new AppError('El correo electrónico no tiene un formato válido', 400);
   if (!/^\d+$/.test(String(id_pregunta))) throw new AppError('La pregunta personal seleccionada no existe', 400);
   validarPasswordNueva(password_usuario);
   const rta = normalizarRespuesta(respuesta_usuario);
   if (rta.length < 3) throw new AppError('La respuesta a la pregunta personal debe tener mínimo 3 caracteres', 400);
+  // Máximo 64, igual que la contraseña: bcrypt solo usa los primeros 72 bytes
+  if (rta.length > 64) throw new AppError('La respuesta a la pregunta personal admite máximo 64 caracteres', 400);
 
   const [preg] = await query('SELECT id_pregunta FROM pregunta_seguridad WHERE id_pregunta = ?', [id_pregunta]);
   if (!preg) throw new AppError('La pregunta personal seleccionada no existe', 400);
