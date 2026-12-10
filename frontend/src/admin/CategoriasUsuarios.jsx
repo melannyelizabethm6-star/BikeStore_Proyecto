@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useApp } from '../store';
 import { api } from '../lib/api';
+import { errorTexto } from '../lib/formato';
 import { BusyButton, Field, FI, FormErr, useBusy, useForm } from '../components/ui';
 import { ADM, cargarCategoriasAdmin, paginar, qs, useCargar, VacioAdm } from './comun';
 
@@ -49,6 +50,8 @@ function FormCategoria({ c, alGuardar }) {
   const guardar = async (e) => {
     e.preventDefault(); f.limpiar();
     if (f.faltan(['k-name'], 'El nombre de la categoría es obligatorio')) return;
+    const eCat = errorTexto(f.v['k-name'], 'categoria');
+    if (eCat) return f.fail('k-name', eCat);
     await run(async () => {
       try {
         const r = await api('/admin/categorias/' + c.id_categoria, { method: 'PUT', body: { nombre_categoria: f.v['k-name'].trim() } });

@@ -1,7 +1,7 @@
 /* ===== Pago simulado y pedido (HU 06), detalle del pedido y factura ===== */
 import { useApp } from '../store';
 import { api } from '../lib/api';
-import { descargarBlob, errorTarjeta, fecha, money, numFactura } from '../lib/formato';
+import { descargarBlob, errorTarjeta, errorTexto, fecha, money, numFactura } from '../lib/formato';
 import { BusyButton, Field, FormErr, SelectField, useBusy, useForm } from './ui';
 
 const soloDigitos = (x) => x.replace(/\D/g, '');
@@ -41,6 +41,8 @@ export default function Checkout({ r }) {
       return;
     }
     if (faltan(['c-addr', ...m.campos_requeridos.map((c) => 'p-' + c)], 'Campo obligatorio')) { f.setFormErr('Por favor complete todos los datos requeridos para continuar'); return; }
+    const eDir = errorTexto(v['c-addr'], 'direccion');
+    if (eDir) { fail('c-addr', eDir); return; }
     if (m.campos_requeridos.includes('numero_tarjeta')) {
       const e2 = errorTarjeta(v['p-numero_tarjeta'], v['p-fecha_vencimiento'], v['p-codigo_seguridad'], v['p-nombre_titular']);
       if (e2) { fail(e2[0], e2[1]); return; }

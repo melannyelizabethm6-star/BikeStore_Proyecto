@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../store';
 import { api, assetUrl } from '../lib/api';
-import { LOW, money } from '../lib/formato';
+import { LOW, errorTexto, money } from '../lib/formato';
 import { BusyButton, ErrSlot, Field, FI, FormErr, IC, SelectField, useBusy, useForm } from '../components/ui';
 import { ADM, cargarCategoriasAdmin, OptCategorias, paginar, qs, useCargar, VacioAdm } from './comun';
 
@@ -90,6 +90,10 @@ function FormProducto({ p, alGuardar }) {
   async function guardar(e) {
     e.preventDefault(); limpiar();
     if (faltan(['n-name', 'n-cat', 'n-stock', 'n-price', 'n-desc'], 'Campo obligatorio')) { f.setFormErr('Debe completar todos los campos obligatorios'); return; }
+    const eNom = errorTexto(v['n-name'], 'nombreProducto');
+    if (eNom) return fail('n-name', eNom);
+    const eDesc = errorTexto(v['n-desc'], 'descripcion');
+    if (eDesc) return fail('n-desc', eDesc);
     const stock = Number(v['n-stock']);
     if (!Number.isInteger(stock) || stock < 0) return fail('n-stock', 'La cantidad no puede ser negativa y debe ser un número entero');
     if (stock > 9999) return fail('n-stock', 'La cantidad máxima permitida es 9.999 unidades');

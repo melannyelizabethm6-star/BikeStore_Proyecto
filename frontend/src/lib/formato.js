@@ -12,7 +12,19 @@ export const pwOk = (p) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8
 export const pwLargo = (p) => p.length > 64 || new TextEncoder().encode(p).length > 72;
 export const PW_HELP = 'Entre 8 y 64 caracteres, con mayúscula, minúscula, número y carácter especial.';
 export const PW_ERR = 'La contraseña debe tener entre 8 y 64 caracteres, con mayúscula, minúscula, número y carácter especial';
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Correo: igual que el backend (usuario con letras, números y . _ % + -; dominio que termina en .letras)
+export const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]+$/;
+
+// Caracteres permitidos en los textos, igual que el backend (sin emojis, sin < > ni caracteres invisibles)
+const L = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+const TEXTO = {
+  nombreProducto: [new RegExp(`^[${L}0-9 .,/()+'&°#-]+$`), "El nombre del producto solo puede tener letras, números, espacios y los signos . , - / ( ) + ' & ° #"],
+  descripcion: [new RegExp(`^[${L}0-9 \r\n.,;:/()+°%¿?¡!"'&#-]+$`), 'La descripción solo puede tener letras, números, espacios y signos de puntuación comunes'],
+  categoria: [new RegExp(`^[${L} ]+$`), 'El nombre de la categoría solo puede tener letras y espacios'],
+  direccion: [new RegExp(`^[${L}0-9 .,#/°º-]+$`), 'La dirección solo puede tener letras, números, espacios y los signos # - . , / °']
+};
+// Devuelve el mensaje de error, o null si el texto está bien
+export const errorTexto = (v, tipo) => (TEXTO[tipo][0].test(String(v || '').trim()) ? null : TEXTO[tipo][1]);
 
 /* Mismas reglas que el backend (como en las tarjetas reales): número de 12 a 19 dígitos,
    American Express (34/37) de 15 con código de 4; las demás con código de 3; MM/AA con mes 01–12 y sin vencer. */
