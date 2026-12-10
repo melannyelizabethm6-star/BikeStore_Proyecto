@@ -1,6 +1,6 @@
 const { query } = require('../config/db');
 const AppError = require('../utils/AppError');
-const { MSG_INCOMPLETO, esVacio } = require('../utils/validators');
+const { MSG_INCOMPLETO, esVacio, validarTexto } = require('../utils/validators');
 const { productoPublico } = require('../utils/format');
 const { precioMinimo, pesos } = require('../utils/precioMinimo');
 
@@ -41,23 +41,32 @@ function validarCampos({ nombre_producto, descripcion_producto, precio_producto,
   if ([precio_producto, cantidad_stock, id_categoria].some((v) => v !== undefined && typeof v !== 'number' && typeof v !== 'string')) {
     throw new AppError('El precio, la cantidad y la categoría deben ser números', 400);
   }
+  // Al actualizar, un campo que se manda vacío no se ignora ni se vuelve 0: se pide completarlo
+  if (parcial && [nombre_producto, descripcion_producto, precio_producto, cantidad_stock, id_categoria].some((v) => v !== undefined && esVacio(v))) {
+    throw new AppError(MSG_INCOMPLETO, 400);
+  }
   if (id_categoria !== undefined && !/^\s*\d+\s*$/.test(String(id_categoria))) throw new AppError('La categoría seleccionada no existe', 400);
   if (nombre_producto !== undefined) {
     if (esVacio(nombre_producto)) throw new AppError(MSG_INCOMPLETO, 400);
     if (String(nombre_producto).trim().length > 100) throw new AppError('El nombre admite máximo 100 caracteres', 400);
+    validarTexto(nombre_producto, 'nombreProducto');
   }
   if (descripcion_producto !== undefined) {
     if (esVacio(descripcion_producto)) throw new AppError(MSG_INCOMPLETO, 400);
     if (String(descripcion_producto).trim().length > 500) throw new AppError('La descripción admite máximo 500 caracteres', 400);
+    validarTexto(descripcion_producto, 'descripcion');
   }
   if (precio_producto !== undefined) {
+    // Solo cifras con punto decimal opcional: 0x10, 1e3 o Infinity no son precios
+    if (typeof precio_producto === 'string' && !/^\s*-?\d+(\.\d+)?\s*$/.test(precio_producto)) throw new AppError('El precio debe ser un número (por ejemplo 150000 o 150000.50)', 400);
     const p = Number(precio_producto);
     if (!(p > 0)) throw new AppError('El precio debe ser mayor que cero', 400);
     if (p > PRECIO_MAX) throw new AppError('El precio máximo permitido es $99.999.999,99', 400);
     if (Math.abs(p * 100 - Math.round(p * 100)) > 1e-6) throw new AppError('El precio admite máximo 2 decimales', 400);
   }
   if (cantidad_stock !== undefined) {
-    const n = Number(cantidad_stock);
+    // Solo cifras: 0x10 o 1e3 no son cantidades
+    const n = typeof cantidad_stock === 'string' && !/^\s*-?\d+\s*$/.test(cantidad_stock) ? NaN : Number(cantidad_stock);
     if (!Number.isInteger(n) || n < 0) throw new AppError('La cantidad no puede ser negativa y debe ser un número entero', 400);
     if (n > STOCK_MAX) throw new AppError('La cantidad máxima permitida es 9.999 unidades', 400);
   }
