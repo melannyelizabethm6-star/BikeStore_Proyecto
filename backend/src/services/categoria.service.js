@@ -1,6 +1,6 @@
 const { query } = require('../config/db');
 const AppError = require('../utils/AppError');
-const { MSG_INCOMPLETO, esVacio } = require('../utils/validators');
+const { MSG_INCOMPLETO, esVacio, validarTexto } = require('../utils/validators');
 
 const { precioMinimo } = require('../utils/precioMinimo');
 
@@ -25,6 +25,7 @@ async function actualizar(id, { nombre_categoria }) {
   // Debe ser texto: un objeto renombraría la categoría a "[object Object]"
   if (typeof nombre_categoria !== 'string') throw new AppError('El nombre de la categoría debe ser texto', 400);
   const nombre = nombre_categoria.trim();
+  validarTexto(nombre, 'categoria');
   if (nombre.length > 60) throw new AppError('El nombre de la categoría admite máximo 60 caracteres', 400);
   const [dup] = await query('SELECT id_categoria FROM categoria WHERE nombre_categoria = ? AND id_categoria <> ?', [nombre, id]);
   if (dup) throw new AppError('Ya existe una categoría con ese nombre', 409);
