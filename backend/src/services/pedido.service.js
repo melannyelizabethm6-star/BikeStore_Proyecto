@@ -1,7 +1,7 @@
 const PDFDocument = require('pdfkit');
 const { query, withTransaction } = require('../config/db');
 const AppError = require('../utils/AppError');
-const { MSG_INCOMPLETO, esVacio, enteroPositivo } = require('../utils/validators');
+const { MSG_INCOMPLETO, esVacio, enteroPositivo, validarTexto } = require('../utils/validators');
 const { redondear, numeroFactura } = require('../utils/format');
 const carritoSvc = require('./carrito.service');
 
@@ -20,6 +20,8 @@ function validarDatosMetodo(nombre, d) {
   const campos = CAMPOS_METODO[nombre];
   if (!campos) throw new AppError(`El método de pago "${nombre}" no está soportado por el sistema`, 400);
   if (campos.some((c) => esVacio(d[c]))) throw new AppError(MSG_INCOMPLETO, 400);
+  // Los datos del pago llegan como texto (o número): true, listas u objetos no sirven
+  if (campos.some((c) => typeof d[c] !== 'string' && typeof d[c] !== 'number')) throw new AppError('Los datos del pago deben ser texto o números', 400);
   let numeroClave = '';
   if (nombre === 'Tarjeta de crédito o débito') {
     const num = String(d.numero_tarjeta).replace(/[\s-]/g, '');
@@ -89,6 +91,7 @@ async function pagar(idUsuario, body) {
   if (typeof direccion_envio !== 'string') throw new AppError('La dirección de envío debe ser un texto', 400);
   const direccion = direccion_envio.trim();
   if (direccion.length > 200) throw new AppError('La dirección admite máximo 200 caracteres', 400);
+  validarTexto(direccion, 'direccion');
 
   const c = await carritoSvc.carritoActivo(idUsuario);
   const lineas = c ? await lineasCarrito(c.id_carrito) : [];
