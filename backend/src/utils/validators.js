@@ -3,7 +3,21 @@ const AppError = require('./AppError');
 const MSG_INCOMPLETO = 'Debe completar todos los campos obligatorios';
 
 const esVacio = (v) => v === undefined || v === null || String(v).trim() === '';
-const esCorreo = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
+// Correo: usuario con letras, números y . _ % + -; dominio con letras, números y guiones; termina en .letras
+const esCorreo = (v) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]+$/.test(String(v || '').trim());
+
+// Caracteres permitidos en los textos (sin emojis, sin < > y sin caracteres invisibles o de control)
+const L = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+const TEXTO = {
+  // (el guion va al final de cada lista para que no se lea como un rango)
+  nombreProducto: { re: new RegExp(`^[${L}0-9 .,/()+'&°#-]+$`), msg: "El nombre del producto solo puede tener letras, números, espacios y los signos . , - / ( ) + ' & ° #" },
+  descripcion: { re: new RegExp(`^[${L}0-9 \\r\\n.,;:/()+°%¿?¡!"'&#-]+$`), msg: 'La descripción solo puede tener letras, números, espacios y signos de puntuación comunes' },
+  categoria: { re: new RegExp(`^[${L} ]+$`), msg: 'El nombre de la categoría solo puede tener letras y espacios' },
+  direccion: { re: new RegExp(`^[${L}0-9 .,#/°º-]+$`), msg: 'La dirección solo puede tener letras, números, espacios y los signos # - . , / °' }
+};
+function validarTexto(v, tipo) {
+  if (!TEXTO[tipo].re.test(String(v).trim())) throw new AppError(TEXTO[tipo].msg, 400);
+}
 // 8 a 64 caracteres (y máx. 72 bytes, el límite real de bcrypt) con mayúscula, minúscula, número y especial
 const PW_MAX = 64;
 const passwordSegura = (v) =>
@@ -45,6 +59,6 @@ function validarFechas(inicio, fin) {
 }
 
 module.exports = {
-  MSG_INCOMPLETO, esVacio, esCorreo, passwordSegura, normalizarRespuesta,
+  MSG_INCOMPLETO, esVacio, esCorreo, validarTexto, passwordSegura, normalizarRespuesta,
   validarPasswordNueva, enteroPositivo, validarFechas
 };
