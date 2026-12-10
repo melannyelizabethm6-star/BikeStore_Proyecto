@@ -61,6 +61,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: 'a'.repeat(110) + '@correo.com', password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('correo de 121 caracteres 400 (no 500)', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Ana Pérez 2', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('nombre con números 400', r.status === 400 && /solo puede tener letras/.test(r.data.message));
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Ana_Pérez', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('nombre con caracteres especiales 400', r.status === 400 && /solo puede tener letras/.test(r.data.message));
+  r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: '!#$%^&*()<>@x.com', password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'Rocky' } }); check('correo con caracteres especiales 400', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: 'r'.repeat(65) } }); check('respuesta de 65 caracteres 400', r.status === 400 && /máximo 64/.test(r.data.message));
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'X', correo_usuario: correo, password_usuario: PW, id_pregunta: '1abc', respuesta_usuario: 'Rocky' } }); check('id_pregunta no numérico 400 (no 500)', r.status === 400);
   r = await call('POST', '/auth/registro', { body: { nombre_usuario: 'Cliente Prueba', correo_usuario: correo, password_usuario: PW, id_pregunta: 1, respuesta_usuario: '  Rocky ' } }); check('registro exitoso 201', r.status === 201);
@@ -134,6 +135,8 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   r = await call('GET', '/pedidos', { token: tc }); check('sigue sin pedidos', r.data.pedidos.length === 0);
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: 'Calle 1 # 2-3', numero_celular: '123' } }); check('celular inválido 400', r.status === 400);
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 1, direccion_envio: 'Calle 1 # 2-3', numero_tarjeta: '4111111111111111', nombre_titular: '12345', fecha_vencimiento: '12/39', codigo_seguridad: '123' } }); check('titular con números 400', r.status === 400 && /titular/.test(r.data.message));
+  r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: '<script>alert(1)</script>', numero_celular: '3001234567' } }); check('dirección con < > o código 400', r.status === 400);
+  r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: 'Calle 1 # 2-3', numero_celular: ['3001234567'] } }); check('celular que no es texto 400', r.status === 400);
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: { calle: 1 }, numero_celular: '3001234567' } }); check('dirección que no es texto 400 (no se guarda [object Object])', r.status === 400);
   r = await call('POST', '/pedidos/pagar', { token: tc, body: { id_metodo_pago: 2, direccion_envio: 'Calle 1 # 2-3', numero_celular: '3001234567' } });
   check('pago Nequi aprobado 201', r.status === 201 && r.data.pedido.estado_pedido === 'Pagado' && r.data.pedido.metodo_pago === 'Nequi', JSON.stringify(r.data));
@@ -170,13 +173,19 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   const [ins] = await pool.query('INSERT INTO categoria (nombre_categoria) VALUES (?)', [`Cat${sufijo}`]);
   const idCat = ins.insertId;
   r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: {} }); check('categoría sin nombre 400', r.status === 400);
-  r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: { nombre_categoria: `Cat${sufijo}b` } }); check('actualizar categoría', r.status === 200);
+  r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: { nombre_categoria: `Cat${sufijo}b` } }); check('categoría con números 400', r.status === 400);
+  r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: { nombre_categoria: 'Cat <b>😀' } }); check('categoría con emoji o < > 400', r.status === 400);
+  const catLetras = 'Cat ' + String(sufijo).replace(/\d/g, (d) => 'abcdefghij'[d]);
+  r = await call('PUT', `/admin/categorias/${idCat}`, { token: ta, body: { nombre_categoria: catLetras } }); check('actualizar categoría', r.status === 200);
+  await pool.query('UPDATE categoria SET nombre_categoria = ? WHERE id_categoria = ?', [`Cat${sufijo}b`, idCat]); // para que limpiar-pruebas la encuentre
   r = await call('PATCH', '/admin/categorias/1/inactivar', { token: ta }); check('categoría con productos activos no se inactiva 409', r.status === 409);
 
   console.log('\n[Admin: productos con imagen HU 07/09/10/20]');
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 0, cantidad_stock: 5, id_categoria: idCat }) }); check('precio 0 rechazado 400', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 100000000, cantidad_stock: 5, id_categoria: idCat }) }); check('precio sobre 99.999.999,99 rechazado 400', r.status === 400 && /máximo permitido/.test(r.data.message));
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 10.001, cantidad_stock: 5, id_categoria: idCat }) }); check('precio con 3 decimales rechazado 400', r.status === 400);
+  r = await call('POST', '/admin/productos', { token: ta, body: { nombre_producto: 'Bici 😀 <b>', descripcion_producto: 'Prueba', precio_producto: 20000, cantidad_stock: 5, id_categoria: idCat, imagen_enlace: 'https://ejemplo.com/a.jpg' } }); check('nombre de producto con emoji o < > 400', r.status === 400);
+  r = await call('POST', '/admin/productos', { token: ta, body: { nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: '0x4E20', cantidad_stock: '1e3', id_categoria: idCat, imagen_enlace: 'https://ejemplo.com/a.jpg' } }); check('precio o cantidad en hexadecimal o exponente 400', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, body: { nombre_producto: { a: 1 }, descripcion_producto: 'Prueba', precio_producto: 20000, cantidad_stock: 5, id_categoria: idCat, imagen_enlace: 'https://ejemplo.com/a.jpg' } }); check('nombre que no es texto 400 (no se crea [object Object])', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, body: { nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 20000, cantidad_stock: true, id_categoria: idCat, imagen_enlace: 'https://ejemplo.com/a.jpg' } }); check('cantidad true rechazada 400', r.status === 400);
   r = await call('POST', '/admin/productos', { token: ta, form: imgForm({ nombre_producto: `Prod${sufijo}`, descripcion_producto: 'Prueba', precio_producto: 10000, cantidad_stock: -1, id_categoria: idCat }) }); check('cantidad negativa rechazada 400', r.status === 400);
@@ -197,6 +206,7 @@ const imgForm = (campos, archivo = 'ejemplo-casco.png', mime = 'image/png') => {
   const img2 = r.data.producto.imagen_producto;
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { imagen_enlace: 'http://ejemplo.com/a.jpg' } }); check('enlace sin https rechazado 400', r.status === 400 && /https/.test(r.data.message));
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { imagen_enlace: 'https://' + 'a'.repeat(260) + '.jpg' } }); check('enlace de más de 255 caracteres 400', r.status === 400);
+  r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { cantidad_stock: '' } }); check('actualizar con cantidad vacía 400 (no queda en 0)', r.status === 400);
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, form: imgForm({ imagen_enlace: URL_IMG }) }); check('enlace y archivo a la vez 400', r.status === 400 && /solo una opción/.test(r.data.message));
   r = await call('PUT', `/admin/productos/${idProd}`, { token: ta, body: { imagen_enlace: URL_IMG } });
   check('actualizar imagen con enlace https', r.status === 200 && r.data.producto.imagen_producto === URL_IMG && r.data.producto.imagen_url === URL_IMG, JSON.stringify(r.data));

@@ -313,7 +313,7 @@ Con el servidor prendido, en otra terminal dentro de `backend/`:
 npm run test:api
 ```
 
-Hace 144 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
+Hace 152 revisiones de todos los RF y HU (registro, login, recuperación, catálogo, carrito, pagos, imágenes, roles, informes y exportación) y al final dice `Resultado: N correctas, 0 con falla`. Se puede correr las veces que quiera porque usa correos nuevos cada vez. **Al terminar borra lo que creó** (cliente `cliente<número>@correo.com`, sus pedidos, la categoría temporal `Cat<número>` (la prueba la crea directo en la base, porque la API ya no deja crear categorías) y el producto `Prod<número>`) y devuelve el stock que descontaron esos pedidos, para que no aparezcan categorías raras en la tienda. Si quiere conservar esos datos: `CONSERVAR_DATOS_PRUEBA=1 npm run test:api`. Para borrar restos viejos: `node tests/limpiar-pruebas.js`.
 
 Las reglas del negocio están separadas en `src/services/`, entonces cada una se puede probar por aparte: validaciones, bloqueo de 3 intentos, stock, total del carrito y roles.
 
@@ -323,7 +323,16 @@ Las reglas del negocio están separadas en `src/services/`, entonces cada una se
 2. La factura no tiene tabla propia porque el ER no la tiene. Se arma a partir del pedido (`FAC-000001`) y se puede ver en JSON y en PDF.
 3. Solo hay dos métodos de pago: tarjeta de crédito o débito y Nequi. Quitamos PSE (confirmado el 27/11/2026). Los datos de pago se revisan pero no se guardan, y el rechazo se simula con un número terminado en `0000`. Está en el diccionario (dominio de `nombre_metodo` y RN-09).
 4. Las existencias de un producto van de 0 a 9.999 unidades (entero). El precio va de 0,01 a 99.999.999,99 COP con máximo 2 decimales (lo que cabe en `DECIMAL(10,2)`); el formulario y la API muestran "El precio máximo permitido es $99.999.999,99". También hay un **precio mínimo por categoría**, según los precios más bajos encontrados en tiendas de Colombia (dic. 2026): Bicicletas $150.000, Cascos $30.000, Accesorios $5.000 y Repuestos $5.000 (`src/utils/precioMinimo.js`). Si no se cumple: 400 "El precio mínimo para Bicicletas es $150.000". El formulario muestra el mínimo al elegir la categoría. La base de datos no cambia (sigue `CHECK > 0`). Un producto tiene pocas existencias cuando le quedan 5 o menos (`STOCK_BAJO_UMBRAL`, confirmado el 27/11/2026, RN-14). Además siempre tiene que haber un administrador activo y no se puede inactivar una categoría que tenga productos activos.
-5. `subtotal`, `disponibilidad`, las alertas y los informes se calculan cuando se piden y no se guardan. `total_carrito` sí se guarda.
+5. **Caracteres permitidos en los textos** (iguales en el formulario y en la API, `src/utils/validators.js`). Así no entran emojis, `< >`, código ni caracteres invisibles:
+   - Correo: letras, números y `. _ % + -` antes de la `@`, y un dominio que termine en `.letras` (por ejemplo `ana.perez@correo.com`).
+   - Nombre del cliente y titular de la tarjeta: solo letras y espacios.
+   - Nombre del producto: letras, números, espacios y `. , - / ( ) + ' & ° #`.
+   - Descripción del producto: letras, números, espacios, saltos de línea y signos de puntuación comunes (`. , ; : - / ( ) + ° % ¿ ? ¡ ! " ' & #`).
+   - Nombre de la categoría: solo letras y espacios.
+   - Dirección de envío: letras, números, espacios y `# - . , / °`.
+   - Precio y cantidad: solo cifras (no se aceptan `0x10`, `1e3` ni `Infinity`). Al actualizar un producto, un campo enviado vacío da 400 en vez de quedar en 0.
+   - Los datos del pago (tarjeta, titular, fecha, código, celular) deben llegar como texto o número.
+6. `subtotal`, `disponibilidad`, las alertas y los informes se calculan cuando se piden y no se guardan. `total_carrito` sí se guarda.
 
 ## 7. Problemas comunes
 
